@@ -28,15 +28,13 @@ with subtest("Read autosuspend config"):
     exec_start = machine.succeed(
         "systemctl show autosuspend.service -p ExecStart --value"
     ).strip()
-    # ExecStart contains: /nix/store/.../bin/autosuspend -l ... -c /nix/store/.../autosuspend.conf daemon
-    # Extract the config path after -c
     parts = exec_start.split()
     config_path = None
     for i, part in enumerate(parts):
-        if part == "-c" and i + 1 < len(parts):
+        if part == "--config" and i + 1 < len(parts):
             config_path = parts[i + 1]
             break
-    assert config_path is not None, "Could not find -c flag in ExecStart: " + exec_start
+    assert config_path is not None, "Could not find --config flag in ExecStart: " + exec_start
     config = machine.succeed("cat " + config_path)
     print("autosuspend config:\n" + config)
 

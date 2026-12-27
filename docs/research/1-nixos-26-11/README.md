@@ -29,11 +29,11 @@ here gets its own decision or its own doc.
 
 ## Trigger and current evidence
 
-NixOS 26.11 is out, and braid is pinned to and tested against 26.05. The five
+At the start of the investigation, braid targeted NixOS 26.05. The five
 fragile tools come from braid's pin, but systemd, util-linux, autosuspend,
 hddfancontrol and the kernel come from the user's nixpkgs
 ([ADR 010](../../design/decisions/010-toolchain-pinning.md)). So a user who has
-already moved to 26.11 runs a mix that braid has never tested.
+already moved to 26.11 can run a mix of versions. F19 covers that upgrade.
 
 Summary of the evidence so far:
 
@@ -42,7 +42,8 @@ Summary of the evidence so far:
 - One repro test must be updated because btrfs-progs fixed the bug it locks
   (F5).
 - All 193 checks pass on 26.11 with edits to test code only (F13, F15).
-- 20 of 21 repro tests pass. The failure is the scrub limit change (F14).
+- The trial exposed a scrub repro failure (F14). All repros now pass on
+  aarch64-darwin (F21). Native x86_64 verification remains open (F20, F21).
 
 ## Current hypotheses
 
@@ -84,15 +85,20 @@ Confirmed: the lifecycle, lock and UPS shutdown VM tests pass (F13).
 
 ### Phase 2 -- choose a direction
 
-- RESEARCH: Select the scope of the bump (D1). The evidence is in; this waits on
-  the user.
+- DONE: The user selected compatibility only (D1). Follow
+  [the checklist](roadmap.md#a1-update-the-pin-and-tests) directly (D2).
+- DONE: Check the scrub resume path (F16) and the RAID1 estimate in F6 (F17).
+- DONE: Verify the host-first upgrade with an existing pool (F18, F19).
+- DONE: Run the migration branch's stable suite on aarch64-darwin (F21).
+- TODO: Build the release package on native x86_64 Linux (F20) and run the
+  hotplug checks above (F21).
 
 ## Open questions and caveats
 
 - The four hotplug repros are the only tests of a disk vanishing on x86_64.
   Until they run, that path is untested on 26.11.
-- Does `btrfs scrub resume` accept a rate limit? braid resumes interrupted
-  scrubs, so a bounded-rate option needs an answer (F5).
+- Before pursuing rate limits, verify what happens to a preset limit when
+  resume finds no work and braid starts a fresh scrub (F16).
 - Does the new btrfs device-removal hook in kernel 7.4 fire for a disk under an
   open LUKS mapper (F7)?
 - Statements about kernels 7.x marked "secondhand" in F7 came from a summary of

@@ -2,7 +2,7 @@
   description = "Manage an encrypted btrfs-RAID1 NAS on NixOS";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     crane.url = "github:ipetkov/crane";
   };
 
@@ -1210,7 +1210,7 @@
           # Fragile parser toolchain from braid's `nixpkgs` flake input,
           # instantiated cleanly (no consumer overlays). NOTE: the install docs
           # now recommend NOT setting `braid.inputs.nixpkgs.follows`. The default
-          # (no follows) keeps this input on braid's pinned nixos-26.05 -- the
+          # (no follows) keeps this input on braid's pinned nixos-26.11 -- the
           # exact nixpkgs the release binary cache is built against -- so
           # consumers get a cache hit instead of recompiling braid-cli. `follows =
           # "nixpkgs"` is the closure-dedup opt-out: it redirects this input to

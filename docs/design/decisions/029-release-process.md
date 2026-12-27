@@ -34,7 +34,7 @@ Consumers pin `braid.url = "...?ref=release"`; `nix flake update braid` is the
 "upgrade to newest release" button, and `flake.lock` still pins the exact rev.
 This is the ecosystem convention for a release channel (NixOS/nix
 `latest-release`, cachix `latest`) and mirrors how a consumer already follows a
-`nixos-26.05` branch and lets the lockfile pin.
+`nixos-26.11` branch and lets the lockfile pin.
 
 The `release` branch is machine-owned: only `release.yml` advances it, and only
 to a master-descended commit (enforced by the ancestry guard below). Never commit
@@ -128,7 +128,7 @@ check in `just release` would make the behavioral gate automatic.
 This ADR is the authoritative home for the cache-path-identity rationale; ADR 010
 points here. The recommended consumer snippet does **not** set
 `braid.inputs.nixpkgs.follows`. With no follows, braid's `nixpkgs` input stays on
-its pinned `nixos-26.05` -- the exact nixpkgs the release cache is built against
+its pinned `nixos-26.11` -- the exact nixpkgs the release cache is built against
 -- so `braid-cli-unwrapped` resolves to the cached store path: a cache hit.
 Setting `follows = "nixpkgs"` rebuilds `braid-cli-unwrapped` against the
 consumer's nixpkgs, producing a different store path and a cache miss (the NAS

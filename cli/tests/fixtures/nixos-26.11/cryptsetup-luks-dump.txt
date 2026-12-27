@@ -3,7 +3,7 @@ Version:       	2
 Epoch:         	3
 Metadata area: 	16384 [bytes]
 Keyslots area: 	16744448 [bytes]
-UUID:          	3df30722-9efd-4381-9e14-a5db4933d4ce
+UUID:          	fb567539-5759-4ceb-a330-e32d22415ef1
 Label:         	braid-vdb
 Subsystem:     	(no subsystem)
 Flags:       	(no flags)
@@ -22,11 +22,11 @@ Keyslots:
 	Cipher:     aes-xts-plain64
 	Cipher key: 512 bits
 	PBKDF:      argon2id
-	Time cost:  7
-	Memory:     377424
+	Time cost:  8
+	Memory:     370440
 	Threads:    1
-	Salt:       99 58 a7 a9 ed d1 5d 01 08 67 62 7e 6c c5 c9 1b 
-	            29 15 af 25 5e 07 06 d7 4e b9 c9 bb a6 ca 07 ee 
+	Salt:       6c 18 36 28 1a ff 4a 62 42 38 f0 8c c1 bd 08 d5 
+	            e5 69 59 7b d4 58 8f a8 79 58 9e c3 36 60 70 16 
 	AF stripes: 4000
 	AF hash:    sha256
 	Area offset:32768 [bytes]
@@ -36,8 +36,8 @@ Tokens:
 Digests:
   0: pbkdf2
 	Hash:       sha256
-	Iterations: 634731
-	Salt:       66 46 bb eb 5a cf d1 5c 55 a7 72 59 87 35 98 05 
-	            48 76 d7 16 23 26 3f 15 9d 02 9c c4 1c ce e7 03 
-	Digest:     a8 6d 9f 52 bd 7c bc b9 a0 2c 9e 5c 6d 32 da f8 
-	            76 f5 5b 8b d6 8c 96 6f 75 1e 11 57 54 ab 65 0e 
+	Iterations: 182297
+	Salt:       93 e5 01 f9 e1 80 93 31 47 29 aa 7b 6e 61 10 eb 
+	            a2 4a 81 96 7d 16 d1 0b 7f 1b 81 27 ea b3 cc c8 
+	Digest:     56 ec 10 05 0e 19 26 06 c7 5a 26 fd 9d bc 31 65 
+	            c2 49 ae 62 43 42 d9 97 d8 ae 32 64 92 39 62 41 

@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tempfile::TempDir;
 
-const STABLE_FIXTURE_LANE: &str = "nixos-26.05";
+const STABLE_FIXTURE_LANE: &str = "nixos-26.11";
 
 pub(crate) fn read_fixture(relative_path: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -970,7 +970,7 @@ mod tests {
     // Scenario: a stable fixture reference survives after its file is removed.
     #[test]
     #[should_panic(
-        expected = "tests/fixtures/nixos-26.05/__braid_required_fixture_missing_sentinel__"
+        expected = "tests/fixtures/nixos-26.11/__braid_required_fixture_missing_sentinel__"
     )]
     fn missing_stable_fixture_reports_resolved_path() {
         let _ = read_stable_fixture("__braid_required_fixture_missing_sentinel__");

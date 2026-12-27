@@ -1,4 +1,4 @@
-Label: none  uuid: fed8a1a4-e8a8-43a7-b59a-a292b8a82683
+Label: none  uuid: 0f712ff1-d651-4bb7-92aa-b50afc605866
 	Total devices 2 FS bytes used 16.19MiB
 	devid    1 size 1008.00MiB used 209.50MiB path /dev/mapper/braid-vdb
 	devid    2 size 1008.00MiB used 209.50MiB path /dev/mapper/braid-vdc

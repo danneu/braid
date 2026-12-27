@@ -280,13 +280,13 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     /// Intent: Parse a real "never scrubbed" fixture.
     /// Why: Ensures the parser recognizes the "no stats available" sentinel.
     /// Scenario: Pool has never been scrubbed.
     #[test]
-    fn scrub_parses_nixos_26_05_never() {
+    fn scrub_parses_nixos_26_11_never() {
         let raw = RawCommandOutput {
             cmd: "btrfs scrub status".into(),
             stdout: fixture("btrfs-scrub-never.txt"),
@@ -301,7 +301,7 @@ mod tests {
     /// Why: Validates timestamp, error count, total bytes, and rate from live output.
     /// Scenario: Scrub completed successfully on a healthy pool.
     #[test]
-    fn scrub_parses_nixos_26_05_completed() {
+    fn scrub_parses_nixos_26_11_completed() {
         let raw = RawCommandOutput {
             cmd: "btrfs scrub status --raw".into(),
             stdout: fixture("btrfs-scrub-completed.txt"),
@@ -338,7 +338,7 @@ mod tests {
     /// Why: Validates all Running fields against live btrfs output.
     /// Scenario: Mid-scrub status check on a multi-drive pool.
     #[test]
-    fn scrub_parses_nixos_26_05_running() {
+    fn scrub_parses_nixos_26_11_running() {
         let raw = RawCommandOutput {
             cmd: "btrfs scrub status --raw".into(),
             stdout: fixture("btrfs-scrub-running.txt"),
@@ -362,8 +362,8 @@ mod tests {
                 assert!(time_left_secs.is_some());
                 assert!(eta.is_some());
                 assert_eq!(*total_bytes, Some(3_224_780_800));
-                assert_eq!(*bytes_scrubbed, Some(2_729_836_544));
-                assert_eq!(*rate_bytes_per_sec, Some(545_967_308));
+                assert_eq!(*bytes_scrubbed, Some(2_736_128_000));
+                assert_eq!(*rate_bytes_per_sec, Some(547_225_600));
                 assert_eq!(*error_count, 0);
             }
             other => panic!("expected Running, got {other:?}"),

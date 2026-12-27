@@ -1,7 +1,7 @@
 //! `upsc <name>` output parser.
 //!
 //! NUT's `upsc` client emits one `key: value` pair per line. Source,
-//! nut 2.8.4, clients/upsc.c (fn `list_vars`):
+//! nut 2.8.5, clients/upsc.c (fn `list_vars`):
 //! ```c
 //! printf("%s: %s\n", answer[2], answer[3]);
 //! ```

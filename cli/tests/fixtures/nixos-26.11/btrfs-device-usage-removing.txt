@@ -1,22 +1,22 @@
 /dev/mapper/disk1, ID: 1
    Device size:          4278190080
    Device slack:                  0
-   Data,RAID1:           2147483648
-   System,RAID1:           33554432
-   Unallocated:          2097152000
+   Data,RAID1:           3858759680
+   System,RAID1:           67108864
+   Unallocated:           352321536
 
 /dev/mapper/disk2, ID: 2
    Device size:          4278190080
    Device slack:                  0
-   Data,RAID1:           1073741824
+   Data,RAID1:           2785017856
    Metadata,RAID1:        268435456
    System,RAID1:           33554432
-   Unallocated:          2902458368
+   Unallocated:          1191182336
 
 /dev/mapper/disk3, ID: 3
    Device size:          4278190080
    Device slack:         4278190080
    Data,RAID1:           1073741824
    Metadata,RAID1:        268435456
-   System,RAID1:           67108864
-   Unallocated:          -1409286144
+   System,RAID1:           33554432
+   Unallocated:          -1375731712

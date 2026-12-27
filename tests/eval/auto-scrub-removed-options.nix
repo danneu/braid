@@ -45,7 +45,7 @@ let
       (import ./_braid-eval-harness.nix {
         inherit linuxPkgs nixpkgs linuxSystem;
         extraModules = [ setting ];
-      }).config.system.build.toplevel
+      }).config.system.build.toplevel.drvPath
     );
 
   # mkRemovedOptionModule raises its message through an assertion, so the

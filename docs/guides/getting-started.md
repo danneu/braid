@@ -25,7 +25,7 @@ Add braid to your flake inputs and import the module:
 # flake.nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     braid.url = "github:danneu/braid?ref=release";
   };
 
@@ -44,6 +44,10 @@ Add braid to your flake inputs and import the module:
 `?ref=release` follows braid's release channel; `nix flake update braid` upgrades
 to the newest release. The snippet also keeps braid on its own pinned nixpkgs (no
 `follows` override) on purpose, so braid matches its binary cache (next section).
+
+If you already run braid, update the NixOS and braid inputs in your flake.
+Keep your existing `system.stateVersion` and, if you use Home Manager,
+`home.stateVersion`. The versions in the install guide are for new installs.
 
 Minimal configuration:
 

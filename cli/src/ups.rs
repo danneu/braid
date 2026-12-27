@@ -1179,7 +1179,7 @@ mod tests {
     #[test]
     fn snapshot_human_online() {
         let parsed = parse_fixture(include_str!(
-            "../tests/fixtures/nixos-26.05/upsc/upsc-online.txt"
+            "../tests/fixtures/nixos-26.11/upsc/upsc-online.txt"
         ));
         snap!(format_human("ups", &parsed, false));
     }
@@ -1197,7 +1197,7 @@ mod tests {
     #[test]
     fn json_online_fixture_has_expected_shape() {
         let parsed = parse_fixture(include_str!(
-            "../tests/fixtures/nixos-26.05/upsc/upsc-online.txt"
+            "../tests/fixtures/nixos-26.11/upsc/upsc-online.txt"
         ));
         let text = serde_json::to_string_pretty(&JsonReport::success(&parsed)).unwrap();
         let value: serde_json::Value = serde_json::from_str(&text).unwrap();
@@ -1231,22 +1231,22 @@ mod tests {
         for (label, stdout, want) in [
             (
                 "online fixture",
-                include_str!("../tests/fixtures/nixos-26.05/upsc/upsc-online.txt"),
+                include_str!("../tests/fixtures/nixos-26.11/upsc/upsc-online.txt"),
                 "online",
             ),
             (
                 "onbattery fixture",
-                include_str!("../tests/fixtures/nixos-26.05/upsc/upsc-onbattery.txt"),
+                include_str!("../tests/fixtures/nixos-26.11/upsc/upsc-onbattery.txt"),
                 "on_battery",
             ),
             (
                 "lowbattery fixture",
-                include_str!("../tests/fixtures/nixos-26.05/upsc/upsc-lowbattery.txt"),
+                include_str!("../tests/fixtures/nixos-26.11/upsc/upsc-lowbattery.txt"),
                 "critical",
             ),
             (
                 "replace-battery fixture",
-                include_str!("../tests/fixtures/nixos-26.05/upsc/upsc-replace-battery.txt"),
+                include_str!("../tests/fixtures/nixos-26.11/upsc/upsc-replace-battery.txt"),
                 "online",
             ),
             (
@@ -1278,7 +1278,7 @@ mod tests {
     #[test]
     fn snapshot_human_onbattery() {
         let parsed = parse_fixture(include_str!(
-            "../tests/fixtures/nixos-26.05/upsc/upsc-onbattery.txt"
+            "../tests/fixtures/nixos-26.11/upsc/upsc-onbattery.txt"
         ));
         snap!(format_human("ups", &parsed, false));
     }
@@ -1292,7 +1292,7 @@ mod tests {
     #[test]
     fn snapshot_human_lowbattery() {
         let parsed = parse_fixture(include_str!(
-            "../tests/fixtures/nixos-26.05/upsc/upsc-lowbattery.txt"
+            "../tests/fixtures/nixos-26.11/upsc/upsc-lowbattery.txt"
         ));
         snap!(format_human("ups", &parsed, false));
     }
@@ -1307,7 +1307,7 @@ mod tests {
     #[test]
     fn snapshot_human_replace_battery() {
         let parsed = parse_fixture(include_str!(
-            "../tests/fixtures/nixos-26.05/upsc/upsc-replace-battery.txt"
+            "../tests/fixtures/nixos-26.11/upsc/upsc-replace-battery.txt"
         ));
         snap!(format_human("ups", &parsed, false));
     }

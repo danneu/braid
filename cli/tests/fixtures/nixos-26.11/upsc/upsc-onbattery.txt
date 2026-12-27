@@ -16,9 +16,9 @@ driver.parameter.mode: dummy-once
 driver.parameter.pollinterval: 2
 driver.parameter.port: onbattery.dev
 driver.parameter.synchronous: auto
-driver.state: updateinfo
-driver.version: 2.8.4
-driver.version.internal: 0.22
+driver.state: quiet
+driver.version: 2.8.5
+driver.version.internal: 0.25
 input.sensitivity: medium
 input.transfer.high: 142
 input.transfer.low: 88

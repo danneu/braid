@@ -222,10 +222,10 @@ pub(crate) enum ReopenWith {
 /// States both causes every time, because mountinfo cannot tell them apart.
 /// An operator or tool remounted the pool read-only, which
 /// `mount -o remount,rw` undoes. Or btrfs forced it read-only after an
-/// error, and then the kernel refuses that remount (linux 6.18.33,
+/// error, and then the kernel refuses that remount (linux 6.18.71,
 /// `fs/btrfs/super.c` (`btrfs_remount_rw`): "remounting read-write after
 /// error is not allowed"). btrfs keeps that error only in memory, so a
-/// fresh mount clears it (linux 6.18.33, `fs/btrfs/messages.c`
+/// fresh mount clears it (linux 6.18.71, `fs/btrfs/messages.c`
 /// (`__btrfs_handle_fs_error`): "Today we only save the error info to
 /// memory", then `btrfs_info(fs_info, "forced readonly")`). That kernel log
 /// line tells the operator which case applies; the remount failing covers a

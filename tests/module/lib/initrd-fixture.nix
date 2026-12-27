@@ -71,7 +71,6 @@ in
     kernelModules = [ "dm_crypt" ];
     inherit supportedFilesystems;
 
-    systemd.enable = true;
     systemd = {
       storePaths = [
         pkgs.cryptsetup

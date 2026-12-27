@@ -102,9 +102,13 @@ impl BtrfsDfOutput {
     /// interrupted convert balance leaves behind. GlobalReserve is not a
     /// chunk type, so it never counts.
     pub fn has_mixed_chunk_profiles(&self) -> bool {
-        [BtrfsBgType::Data, BtrfsBgType::Metadata, BtrfsBgType::System]
-            .into_iter()
-            .any(|bg_type| self.profiles_for(bg_type).len() > 1)
+        [
+            BtrfsBgType::Data,
+            BtrfsBgType::Metadata,
+            BtrfsBgType::System,
+        ]
+        .into_iter()
+        .any(|bg_type| self.profiles_for(bg_type).len() > 1)
     }
 
     /// Logical filesystem-used bytes: Data.used + Metadata.used +
@@ -717,7 +721,7 @@ pub enum UpsStatusFlag {
 
 impl UpsStatusFlag {
     /// Rendered token, matching NUT's own `ups.status` vocabulary. `upsc`
-    /// emits these verbatim -- nut 2.8.4, clients/upsc.c (fn `list_vars`):
+    /// emits these verbatim -- nut 2.8.5, clients/upsc.c (fn `list_vars`):
     /// `printf("%s: %s\n", answer[2], answer[3]);`
     pub fn as_token(&self) -> &str {
         match self {

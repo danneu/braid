@@ -79,7 +79,7 @@ in
 
       # Persist journal across reboots so the shutdown subtest can assert
       # on the previous boot's log via journalctl -b -1.
-      services.journald.extraConfig = "Storage=persistent";
+      services.journald.settings.Journal.Storage = "persistent";
 
       environment.systemPackages = [
         pkgs.btrfs-progs

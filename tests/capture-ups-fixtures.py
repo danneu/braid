@@ -41,4 +41,4 @@ for name in STATES:
 
 # Copy every captured fixture out of the VM. `just capture-ups-fixtures`
 # picks them up from result/fixtures/.
-machine.copy_from_vm(FIXTURE_DIR, "")
+machine.copy_from_machine(FIXTURE_DIR, "")

@@ -118,7 +118,7 @@ the target is hot-unplugged but btrfs has not yet promoted it to MISSING
 (`cli/src/types.rs#PoolState::hot_unplugged_not_missing`). btrfs still treats
 such a member as writable, and `btrfs device usage` still reports its mapper
 path and full size. The chunk allocator uses every writable device and tries
-the ones with the most free space first (linux 6.18.33,
+the ones with the most free space first (linux 6.18.71,
 `fs/btrfs/volumes.c` (`gather_device_info`)). So relocated chunks would get a
 copy on a disk that is gone. RAID1 tolerates one failed write per chunk, so the
 removal could report success while some chunks hold one real copy. No space
@@ -175,7 +175,7 @@ The kernel refuses to drop a RAID1 pool below two devices, so a 2->1
 metadata and system) before `btrfs device remove`. The convert runs while
 the departing disk is still a writable member. The chunk allocator uses
 every writable device and tries the ones with the most free space first
-(linux 6.18.33, `fs/btrfs/volumes.c` (`gather_device_info`)), and only
+(linux 6.18.71, `fs/btrfs/volumes.c` (`gather_device_info`)), and only
 `btrfs_rm_device` takes a device off the allocator. So once the balance
 starts, some data has its only copy on the departing disk until the
 removal finishes, which can take hours. If that disk fails in the window,
@@ -212,7 +212,7 @@ The collapse is `remove-missing` on a 2-disk pool with one disk missing
 (`cli/src/remove_missing.rs#RemovalOutcome::CollapsesToOneDisk`). It runs
 `btrfs balance start -dconvert=single -mconvert=dup -f`, then
 `btrfs device remove` on the missing devid. A MISSING device never joins
-the allocator's device list (linux 6.18.33, `fs/btrfs/volumes.c`
+the allocator's device list (linux 6.18.71, `fs/btrfs/volumes.c`
 (`add_missing_dev`, `gather_device_info`)), so every converted chunk lands
 on the present disk. Balance allows single and DUP there because it counts
 writable devices only (`fs/btrfs/volumes.c` (`btrfs_balance`)). Once the
@@ -221,7 +221,7 @@ profiles (`fs/btrfs/block-group.c` (`clear_avail_alloc_bits`)), so the
 device remove passes `btrfs_check_raid_min_devices`. The device remove
 alone fails that check, which is why remove-missing used to refuse this
 shape, so an operator with no spare had no route. btrfs-progs warns that a
-convert with a missing device can be dangerous (btrfs-progs v6.19.1,
+convert with a missing device can be dangerous (btrfs-progs v7.3,
 `cmds/balance.c` (`cmd_balance_start`)), and
 [ADR 001](001-btrfs-raid1.md#replacement-strategy) avoids a degraded balance
 for that reason. Neither applies to the collapse: the missing device is off

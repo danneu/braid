@@ -85,23 +85,24 @@ The wrapped `.#braid` and `default` put btrfs/luks tooling on PATH and are Linux
 
 ## Upgrading dependencies
 
-braid targets the latest stable NixOS release (`nixos-26.05`) and uses whatever package versions that channel provides -- no custom pins or overlays. Versions are locked to a specific nixpkgs commit in `flake.lock`.
+braid targets the latest stable NixOS release (`nixos-26.11`) and uses whatever package versions that channel provides -- no custom pins or overlays. Versions are locked to a specific nixpkgs commit in `flake.lock`.
 
 ### 1. Update nixpkgs
 
 ```bash
-nix flake update
+nix flake update nixpkgs
 ```
 
 ### 2. Check versions
 
 ```bash
-nix eval --raw nixpkgs#btrfs-progs.version
-nix eval --raw nixpkgs#systemd.version
-nix eval --raw nixpkgs#autosuspend.version
-nix eval --raw nixpkgs#cryptsetup.version
-nix eval --raw nixpkgs#util-linux.version
-nix eval --raw nixpkgs#smartmontools.version
+nix eval --impure --json --expr '
+  let pkgs = (builtins.getFlake (toString ./.)).inputs.nixpkgs.legacyPackages.x86_64-linux;
+  in builtins.mapAttrs (_: pkg: pkg.version) {
+    inherit (pkgs) btrfs-progs cryptsetup nut smartmontools ethtool
+      systemd util-linux autosuspend hddfancontrol;
+    kernel = pkgs.linuxPackages.kernel;
+  }'
 ```
 
 ### 3. Update vendored reference source
@@ -120,7 +121,8 @@ A nixpkgs bump can change tool output formats, which breaks parsers. Run the ful
 just capture-all-fixtures
 just test-rust
 just test-parsers
-just test-vm
+just test-repro repro-btrfs-scrub-limit-bounds-rate
+just test-all
 ```
 
 ### 5. Update vendored crate sources

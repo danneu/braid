@@ -35,14 +35,14 @@ pub const KEYFILE_SIZE: usize = 4096;
 /// LUKS2 data offset in bytes that braid passes to every fresh luksFormat
 /// (`cli/src/cmd.rs#luks_format_argv`) and that the replace preflight
 /// subtracts, so the preflight's model of a fresh target is the real layout.
-/// It equals cryptsetup's default header size (cryptsetup v2.8.6,
+/// It equals cryptsetup's default header size (cryptsetup v2.8.8,
 /// lib/luks2/luks2.h, `LUKS2_DEFAULT_HDR_SIZE`), so an ordinary disk keeps the
 /// layout cryptsetup would pick. Pinning it stops cryptsetup from growing it
 /// to fit the disk's optimal I/O size or alignment offset (ADR 015).
 pub const LUKS_DATA_OFFSET_BYTES: u64 = 16 * 1024 * 1024;
 
 // `luksFormat --offset` takes 512-byte sectors and rejects an offset that is
-// not a multiple of 4096 bytes (cryptsetup v2.8.6, lib/setup.c,
+// not a multiple of 4096 bytes (cryptsetup v2.8.8, lib/setup.c,
 // `crypt_set_data_offset`).
 const _: () = assert!(LUKS_DATA_OFFSET_BYTES.is_multiple_of(4096));
 

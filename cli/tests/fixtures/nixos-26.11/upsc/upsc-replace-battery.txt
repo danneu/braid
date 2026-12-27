@@ -14,11 +14,11 @@ driver.flag.allow_killpower: 0
 driver.name: dummy-ups
 driver.parameter.mode: dummy-once
 driver.parameter.pollinterval: 2
-driver.parameter.port: online.dev
+driver.parameter.port: replace-battery.dev
 driver.parameter.synchronous: auto
 driver.state: quiet
-driver.version: 2.8.4
-driver.version.internal: 0.22
+driver.version: 2.8.5
+driver.version.internal: 0.25
 input.sensitivity: medium
 input.transfer.high: 142
 input.transfer.low: 88
@@ -28,5 +28,5 @@ ups.load: 17
 ups.mfr: APC
 ups.model: Back-UPS ES 550G
 ups.realpower.nominal: 330
-ups.status: OL
+ups.status: OL RB
 ups.test.result: Done and passed

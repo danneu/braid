@@ -53,7 +53,7 @@
       # Persist journal across reboots so the post-reboot subtest can
       # confirm upsmon's SHUTDOWNCMD actually triggered the previous
       # boot's `braid-online.service` ExecStop.
-      services.journald.extraConfig = "Storage=persistent";
+      services.journald.settings.Journal.Storage = "persistent";
 
       environment.systemPackages = [
         pkgs.lvm2

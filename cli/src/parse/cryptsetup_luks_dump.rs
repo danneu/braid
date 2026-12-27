@@ -152,14 +152,14 @@ mod tests {
         }
     }
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
     // Intent: the stable cryptsetup JSON fixture yields core header fields
     //   plus the default dynamic segment model.
     // Why it exists: parser drift here breaks TUI metadata and replace
     //   target-capacity preflight.
-    // Scenario: nixos-26.05 cryptsetup emits one keyslot and segment 0.
+    // Scenario: nixos-26.11 cryptsetup emits one keyslot and segment 0.
     fn luks_dump_parses_single_keyslot_fixture() {
         let raw = RawCommandOutput {
             cmd: "cryptsetup luksDump".into(),

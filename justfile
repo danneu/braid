@@ -150,27 +150,27 @@ clippy:
 clippy-fix:
     cargo clippy --manifest-path cli/Cargo.toml --all-targets --fix --allow-dirty
 
-# Capture tool output fixtures into cli/tests/fixtures/nixos-26.05/
+# Capture tool output fixtures into cli/tests/fixtures/nixos-26.11/
 capture-fixtures:
     {{vm_gate}} nix build .#checks.{{system}}.capture-tool-fixtures -L
-    chmod u+w cli/tests/fixtures/nixos-26.05/* 2>/dev/null || true
-    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.05/
-    @echo "Fixtures written to cli/tests/fixtures/nixos-26.05/"
+    chmod u+w cli/tests/fixtures/nixos-26.11/* 2>/dev/null || true
+    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.11/
+    @echo "Fixtures written to cli/tests/fixtures/nixos-26.11/"
 
 # Capture in-progress fixtures from progress-monitoring VM test
 capture-progress-fixtures:
     {{vm_gate}} nix build .#checks.{{system}}.progress-monitoring -L
-    chmod u+w cli/tests/fixtures/nixos-26.05/* 2>/dev/null || true
-    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.05/
-    @echo "Progress fixtures written to cli/tests/fixtures/nixos-26.05/"
+    chmod u+w cli/tests/fixtures/nixos-26.11/* 2>/dev/null || true
+    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.11/
+    @echo "Progress fixtures written to cli/tests/fixtures/nixos-26.11/"
 
-# Capture upsc fixtures for the NUT parser into cli/tests/fixtures/nixos-26.05/upsc/
+# Capture upsc fixtures for the NUT parser into cli/tests/fixtures/nixos-26.11/upsc/
 capture-ups-fixtures:
     {{vm_gate}} nix build .#checks.{{system}}.capture-ups-fixtures -L
-    mkdir -p cli/tests/fixtures/nixos-26.05/upsc
-    chmod u+w cli/tests/fixtures/nixos-26.05/upsc/* 2>/dev/null || true
-    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.05/upsc/
-    @echo "UPS fixtures written to cli/tests/fixtures/nixos-26.05/upsc/"
+    mkdir -p cli/tests/fixtures/nixos-26.11/upsc
+    chmod u+w cli/tests/fixtures/nixos-26.11/upsc/* 2>/dev/null || true
+    cp -f result/fixtures/* cli/tests/fixtures/nixos-26.11/upsc/
+    @echo "UPS fixtures written to cli/tests/fixtures/nixos-26.11/upsc/"
 
 # Capture all stable fixtures (base + progress + ups)
 capture-all-fixtures:

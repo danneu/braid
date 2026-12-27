@@ -172,4 +172,4 @@ with subtest("device remove progress observed"):
 
 
 # Copy fixtures out of the VM
-machine.copy_from_vm(FIXTURE_DIR, "")
+machine.copy_from_machine(FIXTURE_DIR, "")

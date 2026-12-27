@@ -78,19 +78,19 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     /*
      * Intent: parse a realistic multi-subvolume listing from a real system.
      *
      * Why it exists: ensures the nom grammar matches the actual output format
-     * produced by btrfs-progs on NixOS 26.05.
+     * produced by btrfs-progs on NixOS 26.11.
      *
      * Scenario: user opens the TUI Browse tab, switches to Subvolumes, and
      * the TUI parses the listing to populate the selectable subvolume list.
      */
     #[test]
-    fn subvolume_list_parses_nixos_26_05_fixture() {
+    fn subvolume_list_parses_nixos_26_11_fixture() {
         let raw = RawCommandOutput {
             cmd: "btrfs subvolume list /mnt/storage".into(),
             stdout: fixture("btrfs-subvolume-list.txt"),

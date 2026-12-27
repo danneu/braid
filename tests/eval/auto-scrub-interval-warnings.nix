@@ -56,7 +56,7 @@ let
     case:
     let
       found = intervalWarnings case.days;
-      builds = (builtins.tryEval (systemFor case.days).config.system.build.toplevel).success;
+      builds = (builtins.tryEval (systemFor case.days).config.system.build.toplevel.drvPath).success;
     in
     (
       if case.warns && found == [ ] then

@@ -61,7 +61,7 @@ in
 
       # Persist journal across reboots so the post-reboot subtest can
       # read the previous boot's ExecStop log via `journalctl -b -1`.
-      services.journald.extraConfig = "Storage=persistent";
+      services.journald.settings.Journal.Storage = "persistent";
 
       # Override braid-unlock.service script so VM tests can unlock
       # without systemd-ask-password.

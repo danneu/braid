@@ -42,6 +42,10 @@ or by triggering `test.yml` manually via `workflow_dispatch` (its only active
 trigger). Do not re-enable `test.yml`'s `push`/`pull_request` triggers, and do
 not wire `just release` to depend on it.
 
+For a NixOS upgrade, follow the [dependency upgrade checks](overview.md#upgrading-dependencies)
+before tagging. The VM workflow skips the repro suite. Run the hotplug
+repros on x86_64 Linux because the Darwin checks omit them.
+
 `just test-rust` (fast, no VM) does gate the release automatically: `release.yml`
 re-runs it on the tag, and `just release` runs a local compile gate
 (`nix build braid-cli-unwrapped`) before tagging.

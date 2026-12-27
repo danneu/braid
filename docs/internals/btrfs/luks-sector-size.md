@@ -22,7 +22,7 @@ sector to the device's physical sector:
 > For 4096/512e (4096-byte physical sector size with 512-byte sector emulation), it is set to 4096 bytes.
 > For drives reporting only a 512-byte physical sector size, it is set to 512 bytes.
 >
-> -- cryptsetup 2.8.6, `man/common_options.adoc` (LUKSFORMAT branch)
+> -- cryptsetup 2.8.8, `man/common_options.adoc` (LUKSFORMAT branch)
 
 The rule, in short:
 
@@ -35,7 +35,7 @@ On our hardware:
   sectors, matching the physical sector.
 - **Test drives**: USB sticks and VM virtio disks report 512-byte
   sectors -> **512-byte** LUKS sectors. The committed `luksDump`
-  fixtures (`cli/tests/fixtures/nixos-26.05/cryptsetup-luks-dump.json`
+  fixtures (`cli/tests/fixtures/nixos-26.11/cryptsetup-luks-dump.json`
   and its `nixos-unstable` mirror) record `"sector_size":512` for
   exactly this reason: they capture VM disks, not the NAS hardware.
 
@@ -98,7 +98,7 @@ internal crypto-sector count is not the I/O count:
 > clone = crypt_alloc_buffer(io, io->base_bio->bi_iter.bi_size);
 > ```
 >
-> -- Linux 6.18.33, `drivers/md/dm-crypt.c` (`kcryptd_crypt_write_convert`)
+> -- Linux 6.18.71, `drivers/md/dm-crypt.c` (`kcryptd_crypt_write_convert`)
 
 The physical disk therefore receives a full 4096-byte write -- no
 read-modify-write penalty. The only overhead is CPU: 8 IV computations

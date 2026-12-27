@@ -647,7 +647,7 @@ impl LockPlan {
             if pause_result.exit_status == 0 {
                 emit_status(&line(StatusTag::Ok, "pool: balance paused"));
             } else if pause_result.exit_status == 2 {
-                // btrfs-progs v6.19.1, cmds/balance.c
+                // btrfs-progs v7.3, cmds/balance.c
                 // (cmd_balance_pause) maps only ENOTCONN to exit 2;
                 // every other failure returns 1. The wording paired with
                 // ENOTCONN is diagnostic, not part of this classifier.

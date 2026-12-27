@@ -1,1 +1,0 @@
-Started on 22.Oct 01:09:10, canceled on 22.Oct 01:09:10 at 0.0%, 0 write errs, 0 uncorr. read errs

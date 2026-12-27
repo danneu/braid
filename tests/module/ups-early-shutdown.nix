@@ -48,7 +48,7 @@ in
       ];
 
       # Read the previous boot's journal after the forced shutdown.
-      services.journald.extraConfig = "Storage=persistent";
+      services.journald.settings.Journal.Storage = "persistent";
 
       systemd.services.braid-unlock.script = lib.mkForce ''
         printf '%s\n' '${passphrase}' | braid unlock --passphrase-stdin

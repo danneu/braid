@@ -103,10 +103,10 @@ mod tests {
         assert!(matches!(err, ParseError::InvalidJson { .. }));
     }
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn lsblk_parses_nixos_26_05_2disk() {
+    fn lsblk_parses_nixos_26_11_2disk() {
         let raw = RawCommandOutput {
             cmd: "lsblk".into(),
             stdout: fixture("lsblk-2disk.json"),

@@ -10,7 +10,7 @@ Complete reference for the braid NixOS module options. Read this when setting up
 # flake.nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     braid.url = "github:danneu/braid?ref=release";
   };
 
@@ -107,7 +107,7 @@ When `braid.enable = true`, the module sets up:
 | `braid.packages.smartmontools` | package | `pkgs.smartmontools` | smartmontools package |
 | `braid.packages.ethtool` | package | `pkgs.ethtool` | ethtool package |
 
-Override these only if you need a specific version for compatibility testing. The recommended setup omits `braid.inputs.nixpkgs.follows` (the Minimal config example above), so `nixosModules.default` sources the five pinned tool defaults from braid's own pinned `nixpkgs` (nixos-26.05) -- the same versions the release binary cache is built against, so braid is a cache hit. util-linux defaults to your system's `pkgs.util-linux` either way. Adding `braid.inputs.nixpkgs.follows = "nixpkgs"` is an advanced opt-out: it dedups your closure but rebuilds braid against your nixpkgs (a cache miss) and sources the five pinned tools from your nixpkgs instead. If you take it, keep your nixpkgs on the same NixOS stable release braid targets so the parsed tool output stays compatible -- see [Toolchain pinning](../design/decisions/010-toolchain-pinning.md).
+Override these only if you need a specific version for compatibility testing. The recommended setup omits `braid.inputs.nixpkgs.follows` (the Minimal config example above), so `nixosModules.default` sources the five pinned tool defaults from braid's own pinned `nixpkgs` (nixos-26.11) -- the same versions the release binary cache is built against, so braid is a cache hit. util-linux defaults to your system's `pkgs.util-linux` either way. Adding `braid.inputs.nixpkgs.follows = "nixpkgs"` is an advanced opt-out: it dedups your closure but rebuilds braid against your nixpkgs (a cache miss) and sources the five pinned tools from your nixpkgs instead. If you take it, keep your nixpkgs on the same NixOS stable release braid targets so the parsed tool output stays compatible -- see [Toolchain pinning](../design/decisions/010-toolchain-pinning.md).
 
 ### Auto-scrub
 
@@ -235,7 +235,7 @@ braid = {
   lockSystemdStopDeadlineSecs = 270;  # default; must stay below braid-online TimeoutStopSec
 
   # Tool version overrides -- the recommended setup omits nixpkgs `follows`, so
-  # five pinned defaults come from braid's pinned nixos-26.05 (cache hit), while
+  # five pinned defaults come from braid's pinned nixos-26.11 (cache hit), while
   # util-linux comes from your pkgs. `follows` tracks your nixpkgs for the pinned
   # tools but rebuilds braid (cache miss). See "Tool overrides".
   # packages.cryptsetup = pkgs.cryptsetup;

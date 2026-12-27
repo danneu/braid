@@ -164,10 +164,10 @@ mod tests {
         s.starts_with("/dev/dm-") || s.starts_with("/dev/mapper/braid-")
     }
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn device_usage_parses_nixos_26_05_2disk() {
+    fn device_usage_parses_nixos_26_11_2disk() {
         let raw = RawCommandOutput {
             cmd: "btrfs device usage".into(),
             stdout: fixture("btrfs-device-usage-2disk.txt"),

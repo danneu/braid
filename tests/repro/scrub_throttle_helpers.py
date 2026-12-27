@@ -7,9 +7,9 @@
 # spawning the scrub threads and then restores the saved (identical) value,
 # so no device is ever set to 0 and every device is bounded from
 # scrub-thread launch onward (window = payload / rate). Configuring the rate
-# separately and launching plainly would leave every device but the first
-# unlimited for the whole run. The tool properties this rests on are locked
-# by `tests/repro/btrfs-scrub-limit-bounds-rate.py`.
+# separately is insufficient because a plain start writes zero to every
+# device. See tests/repro/btrfs-scrub-limit-bounds-rate.py for the explicit
+# rate and restore checks.
 
 
 def scrub_throttle_start(node, mount, *, rate_mib):

@@ -1,8 +1,8 @@
-# Test: capture tool output fixtures for nixos-26.05
+# Test: capture tool output fixtures for nixos-26.11
 #
 # What: Sets up LUKS + btrfs RAID1 in a VM and captures the exact output of
 # every command that the Rust parsers consume. Writes each output to a file
-# and copies them out via copy_from_vm.
+# and copies them out via copy_from_machine.
 #
 # Why: Golden-file fixtures lock parser contracts to the pinned toolchain version.
 # Run this once after pinning to a new NixOS release to regenerate fixtures.

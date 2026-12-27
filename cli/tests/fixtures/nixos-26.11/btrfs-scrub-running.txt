@@ -1,0 +1,10 @@
+UUID:             0236e497-4f9a-49a8-8bad-0fa406d774e6
+Scrub started:    Sun Dec 27 21:41:01 2026
+Status:           running
+Duration:         0:00:05
+Time left:        0:00:00
+ETA:              Sun Dec 27 21:41:06 2026
+Total to scrub:   3224780800
+Bytes scrubbed:   2736128000  (84.85%)
+Rate:             547225600/s
+Error summary:    no errors found

@@ -1,6 +1,6 @@
 // Shared golden-file parser test harness.
 //
-// Included (via include!) by golden_nixos_26_05.rs and golden_nixos_unstable.rs.
+// Included (via include!) by golden_nixos_26_11.rs and golden_nixos_unstable.rs.
 // Expects the including file to define:
 //   const FIXTURE_DIR: &str = "...";
 //   const EXPECTED_LUKS_LABEL: Option<&str> = Some("braid-vdb") | None;
@@ -622,7 +622,7 @@ fn golden_cryptsetup_status_inactive() {
 // --- NUT (upsc) parsers ---
 //
 // Fixtures live under `upsc/` because they were captured by the dedicated
-// `capture-ups-fixtures` VM test; the stable (nixos-26.05) fixtures are
+// `capture-ups-fixtures` VM test; the stable (nixos-26.11) fixtures are
 // authoritative and the unstable sibling tracks upstream drift. See
 // docs/design/decisions/010-toolchain-pinning.md for the pinning contract.
 

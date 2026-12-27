@@ -159,10 +159,10 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn balance_status_parses_nixos_26_05_none() {
+    fn balance_status_parses_nixos_26_11_none() {
         let raw = RawCommandOutput {
             cmd: "btrfs balance status".into(),
             stdout: fixture("btrfs-balance-status-none.txt"),
@@ -174,7 +174,7 @@ mod tests {
     }
 
     #[test]
-    fn balance_status_parses_nixos_26_05_running() {
+    fn balance_status_parses_nixos_26_11_running() {
         // btrfs exits 1 when a balance is running — this is the real behavior
         let raw = RawCommandOutput {
             cmd: "btrfs balance status".into(),
@@ -200,7 +200,7 @@ mod tests {
     }
 
     #[test]
-    fn balance_status_parses_nixos_26_05_paused_skip_balance() {
+    fn balance_status_parses_nixos_26_11_paused_skip_balance() {
         // btrfs exits 1 when a balance is paused
         let raw = RawCommandOutput {
             cmd: "btrfs balance status".into(),

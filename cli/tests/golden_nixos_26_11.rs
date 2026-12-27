@@ -1,13 +1,13 @@
-//! Golden-file parser tests for nixos-26.05 tool output.
+//! Golden-file parser tests for nixos-26.11 tool output.
 //!
-//! These tests parse actual tool output captured from a nixos-26.05 VM
+//! These tests parse actual tool output captured from a nixos-26.11 VM
 //! (via `just capture-fixtures`) and verify the parsers handle it correctly.
 //! The committed stable-contract fixtures are required; missing files fail.
 
 use braid_cli::cmd::RawCommandOutput;
 use braid_cli::parse;
 
-const FIXTURE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/nixos-26.05");
+const FIXTURE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/nixos-26.11");
 const EXPECTED_LUKS_LABEL: Option<&str> = Some("braid-vdb");
 
 include!("support/golden_common.rs");

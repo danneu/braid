@@ -215,7 +215,7 @@ Add braid to your flake inputs and import the module:
 # flake.nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     braid.url = "github:danneu/braid?ref=release";
   };
 

@@ -122,15 +122,15 @@ pub enum CmdRequest {
     },
     /// `mkfs.btrfs -d single -m dup -O block-group-tree <device>` -- create a
     /// single-data / dup-metadata filesystem. `block-group-tree` is the
-    /// btrfs-progs 6.19 default that braid's pinned nixos-26.05 toolchain ships;
+    /// btrfs-progs 7.3 default that braid's pinned nixos-26.11 toolchain ships;
     /// braid requests it explicitly so the on-disk feature set never depends on
     /// the linked btrfs-progs default; ADR-027.
     MkfsBtrfs {
         device: String,
     },
     /// `mkfs.btrfs -d raid1 -m raid1 -O block-group-tree <device>...` --
-    /// create a RAID1 filesystem. `block-group-tree` is the btrfs-progs 6.19
-    /// default that braid's pinned nixos-26.05 toolchain ships; braid requests
+    /// create a RAID1 filesystem. `block-group-tree` is the btrfs-progs 7.3
+    /// default that braid's pinned nixos-26.11 toolchain ships; braid requests
     /// it explicitly so the on-disk feature set never depends on the linked
     /// btrfs-progs default; ADR-027.
     MkfsBtrfsRaid1 {
@@ -370,7 +370,7 @@ pub enum CmdRequest {
         interface: String,
     },
     /// `upsc <name>` -- NUT status query. Emits `key: value` lines on stdout
-    /// (nut 2.8.4, clients/upsc.c fn `list_vars`:
+    /// (nut 2.8.5, clients/upsc.c fn `list_vars`:
     /// `printf("%s: %s\n", answer[2], answer[3]);`); non-zero exit when the
     /// upsd daemon is unreachable or the UPS name is unknown. braid uses
     /// this for preflight-on-battery and `braid ups status`.
@@ -564,7 +564,7 @@ pub(crate) const ONE_DISK_PROFILES: ConvertProfiles = ConvertProfiles {
 };
 
 impl ConvertProfiles {
-    /// The `-dconvert=` and `-mconvert=` balance filters. btrfs-progs 6.19.1,
+    /// The `-dconvert=` and `-mconvert=` balance filters. btrfs-progs 7.3,
     /// `common/parse-utils.c` (`parse_bg_profile`) matches the profile name
     /// case-insensitively; braid passes it lowercase.
     fn convert_filters(&self) -> [String; 2] {

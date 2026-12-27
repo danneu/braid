@@ -117,6 +117,8 @@ that day).
 
 ### F6 -- kernel 6.18 fixes help braid, but do not need the bump
 
+F17 supersedes the interpretation of the RAID1 space estimate below.
+
 - Status: Confirmed by reading the stable kernel history from 6.18.33 to
   6.18.71.
 - Measurements or examples:
@@ -328,3 +330,95 @@ that day).
 - Next action: Update those counts when the fixtures are recaptured.
 - Uncertainty: `just test-state-modes` was not run. Nothing here covers
   x86_64-linux.
+
+### F16 -- resume accepts a limit but can skip restoring it
+
+- Status: Source review at braid `802467c5`. No runtime test of this path.
+- Observation: In [btrfs-progs 7.3, cmds/scrub.c](https://github.com/kdave/btrfs-progs/blob/v7.3/cmds/scrub.c),
+  `cmd_scrub_resume` calls `scrub_start` with resume enabled. The shared parser
+  accepts `--limit` even though the resume help omits it. It writes the requested
+  rate or zero to each device before checking for unfinished work. When there
+  is none, it jumps past the restore loop and returns 2. The old pin has the
+  same early exit.
+- Inference: On successful writes, a preset limit can already be lost before
+  `cli/src/scrub_resume_or_start.rs#cmd_scrub_resume_or_start` falls back to a
+  fresh start. F14 tested direct starts. It did not test this sequence.
+- Next action: For any future rate option, check each device before and after
+  both a real resume and the exit-2 fallback. This predates the upgrade.
+
+### F17 -- the default kernel still uses aggregate space for overcommit
+
+- Status: Source review at braid `802467c5`. Corrects F6.
+- Observation: Linux 6.18.71 [volumes.c](https://github.com/gregkh/linux/blob/v6.18.71/fs/btrfs/volumes.c)
+  updates per-profile estimates in `btrfs_update_per_profile_avail`. In
+  [space-info.c](https://github.com/gregkh/linux/blob/v6.18.71/fs/btrfs/space-info.c),
+  `btrfs_can_overcommit` calls `calc_available_free_space`, which still divides
+  aggregate free chunk space by the profile factor. Separately,
+  `cli/src/status.rs#get_capacity` takes free bytes from the btrfs-progs
+  `Free (estimated)` field.
+- Inference: The two backports in F6 do not establish a fix for metadata
+  overcommit on unequal disks or a change to the free space braid reports.
+
+### F18 -- a host upgrade can leave braid on its old tools
+
+- Status: Evaluation only at braid `1b5edd78`, using F1's pins.
+- Reproduction: Evaluate the new pin's `lib.nixosSystem` for x86_64-linux
+  with the old flake's `nixosModules.default`, braid enabled, no input
+  override, an ext4 root and `system.stateVersion` kept at 26.05.
+- Observation: The system derivation evaluated with kernel 6.18.71, systemd
+  262.2 and btrfs-progs 6.19.1. F15 tested the new pin throughout.
+- Next action: Create a disposable RAID1 pool on the old system. Preserve its
+  disks and braid state across the host upgrade and then the braid upgrade.
+  Verify membership, file checksums, lock and unlock at each step.
+
+### F19 -- the existing mirror survived both upgrade steps
+
+- Status: Passed on aarch64-darwin, migration worktree based on `802467c5`.
+- Reproduction: Run three NixOS test drivers with `--keep-machine-state`
+  in one build directory. Keep the same machine name, root disk, two virtio
+  data disks, and `system.stateVersion` of 26.05. Use the default module
+  with the corresponding aarch64 Linux CLI from the bootstrap test because
+  the public Linux package targets x86_64.
+- Observation: On the old pin and braid `1b5edd78`, create a RAID1 pool with
+  `braid add`. Write a random file and save its SHA-256 digest and that of
+  `/var/lib/braid/pool.json` on the root disk. Lock the pool. On every boot,
+  unlock, check status, verify both digests and the RAID1 data profile, lock
+  and check that the mount is gone. All three passed.
+
+| Host and braid | Kernel | systemd | btrfs-progs |
+| --- | --- | --- | --- |
+| Old host and old braid | 6.18.33 | 260.1 | 6.19.1 |
+| New host and old braid | 6.18.71 | 262.2 | 6.19.1 |
+| New host and new braid | 6.18.71 | 262.2 | 7.3 |
+
+### F20 -- translated x86_64 builds change missing-program errors
+
+- Status: Observed on the Mac's Linux builder with the F1 new pin.
+- Observation: The default x86_64 module selected the same CLI derivation as
+  the release package. Building the wrapper failed in
+  `cli/src/cmd.rs#real_runner_missing_program_hint_follows_exec_path_rule`.
+  The absolute missing executable returned status 127.
+- Reproduction: Compile a standalone Rust program for each Linux architecture
+  on the same builder. Run `std::process::Command::new(path).arg("arg").output()`
+  with the bare and absolute names from the test. Native ARM returned
+  `NotFound` for both. The translated x86_64 environment reported VirtualApple
+  and returned a child exit status of 127 for both.
+- Inference: The difference reproduces independently of braid. Keep the
+  missing-program assertion and verify on native x86_64 Linux.
+
+### F21 -- stable suite passes on the migration branch
+
+- Status: Passed on aarch64-darwin with the new pin in F1 and the migration
+  edits based on `802467c5`.
+- Observation: `just capture-all-fixtures`, `just test-rust` (including the
+  serial state-mode checks), `just test-parsers` and `just test-all` passed.
+  The stable set covers 193 checks and 21 repros here. Clippy exited zero
+  with the warnings in F11.
+- Observation: The scrub repro now starts with a different preset and launch
+  rate. Both disks showed the explicit rate during the running scrub and
+  both restored the preset after completion. This supersedes F14's proposed
+  timing comparison with an unlimited run.
+- Limitation: Nix rejected each x86_64 hotplug test in the ledger before
+  boot. The configured Linux builder lacks the `nixos-test` feature. Verify
+  those tests and F20's package build on a native x86_64 Linux builder
+  with KVM and NixOS test support.

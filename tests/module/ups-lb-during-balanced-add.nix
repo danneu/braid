@@ -48,7 +48,7 @@
       # Persist journal across reboots so the post-reboot subtest can
       # confirm upsmon's SHUTDOWNCMD actually triggered the previous
       # boot's `braid-online.service` ExecStop.
-      services.journald.extraConfig = "Storage=persistent";
+      services.journald.settings.Journal.Storage = "persistent";
 
       environment.systemPackages = [
         pkgs.lvm2
@@ -56,5 +56,7 @@
     };
 
   testScript =
-    builtins.readFile ./dm_delay_helpers.py + "\n\n" + builtins.readFile ./ups-lb-during-balanced-add.py;
+    builtins.readFile ./dm_delay_helpers.py
+    + "\n\n"
+    + builtins.readFile ./ups-lb-during-balanced-add.py;
 }

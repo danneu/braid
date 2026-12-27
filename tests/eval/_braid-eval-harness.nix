@@ -17,7 +17,7 @@ nixpkgs.lib.nixosSystem {
         device = "none";
         fsType = "tmpfs";
       };
-      system.stateVersion = "26.05";
+      system.stateVersion = "26.11";
 
       braid = {
         enable = true;

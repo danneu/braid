@@ -73,14 +73,14 @@ mount-root safety check.
 
 `braid-monitor.service` keeps `CAP_SYS_ADMIN` because its alert probe runs
 `cryptsetup status` on each live mapper, and the device-mapper status path fails
-without that capability. Its btrfs reads do not drive the cap: linux 6.18.33,
+without that capability. Its btrfs reads do not drive the cap: linux 6.18.71,
 `fs/btrfs/ioctl.c` (`btrfs_ioctl_get_dev_stats`) gates `CAP_SYS_ADMIN` only when
 the reset flag is requested, and the monitor does not reset device stats. The
 filesystem, device, and space-info paths are read-only query ioctls.
 
 A note for anyone re-deriving these caps around `btrfs scrub status`, which is
-deceptive: linux 6.18.33, `fs/btrfs/ioctl.c` (`btrfs_ioctl_scrub_progress`)
-does require `CAP_SYS_ADMIN`, but btrfs-progs v6.19.1, `cmds/scrub.c`
+deceptive: linux 6.18.71, `fs/btrfs/ioctl.c` (`btrfs_ioctl_scrub_progress`)
+does require `CAP_SYS_ADMIN`, but btrfs-progs v7.3, `cmds/scrub.c`
 (`is_scrub_running_in_kernel` and `cmd_scrub_status`) treats a failed progress
 ioctl as "not running" and does not propagate that failure to the command exit.
 A caller that reads only the persisted scrub status file therefore gains nothing
@@ -134,7 +134,7 @@ each btrfs mapper and treats `device: (null)` as a missing backing device. With
 `PrivateDevices=true`, cryptsetup cannot see the real device tree and reports a
 healthy mapper as null-backed, which would raise a false `MissingDevice` alert.
 
-`hddfancontrol-braid.service` is the counterexample. hddfancontrol 2.1.1,
+`hddfancontrol-braid.service` is the counterexample. hddfancontrol 2.1.2,
 `src/cl.rs` (`DriveSelector::to_drive_paths`) scans `/dev/disk/by-id` for
 interface selectors such as `ata`, and `src/device/drive.rs` (`Drive::new`)
 validates that each resolved path is a block device. `PrivateDevices=true`

@@ -71,10 +71,10 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn luks_uuid_parses_nixos_26_05() {
+    fn luks_uuid_parses_nixos_26_11() {
         let raw = RawCommandOutput {
             cmd: "cryptsetup luksUUID".into(),
             stdout: fixture("cryptsetup-luks-uuid.txt"),
@@ -148,7 +148,7 @@ mod tests {
     // Scenario: discover reads the LUKS header dump of a braid-labeled
     //   disk during cold-disk pool reconstruction.
     #[test]
-    fn luks_uuid_from_dump_parses_nixos_26_05_fixture() {
+    fn luks_uuid_from_dump_parses_nixos_26_11_fixture() {
         let raw = RawCommandOutput {
             cmd: "cryptsetup luksDump".into(),
             stdout: fixture("cryptsetup-luks-dump.txt"),

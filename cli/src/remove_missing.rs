@@ -496,7 +496,7 @@ pub(crate) fn classify_removal_outcome(
     // calls btrfs_check_raid_min_devices on `num_devices - 1` and rejects a
     // RAID1 pool below two devices, so the plan converts to
     // `ONE_DISK_PROFILES` first. That clears the RAID1 alloc bits once the
-    // last RAID1 block group is gone (linux 6.18.33,
+    // last RAID1 block group is gone (linux 6.18.71,
     // `fs/btrfs/block-group.c` (`clear_avail_alloc_bits`)), and the check
     // passes. "RAID1" comes from the device count, not a probed profile:
     // braid only ever stabilizes a 2-device pool as RAID1

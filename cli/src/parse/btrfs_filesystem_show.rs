@@ -164,10 +164,10 @@ mod tests {
         s.starts_with("/dev/dm-") || s.starts_with("/dev/mapper/braid-")
     }
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn btrfs_show_parses_nixos_26_05_2disk() {
+    fn btrfs_show_parses_nixos_26_11_2disk() {
         let raw = RawCommandOutput {
             cmd: "btrfs filesystem show".into(),
             stdout: fixture("btrfs-show-2disk.txt"),

@@ -439,7 +439,7 @@ devices to the kernel, so this check cannot join them.
   pins that a member whose disk is gone still closes as that member.
 - `cli/src/parse/dm_uuid.rs` and `cli/src/dm_identity.rs` unit tests pin which
   dm UUIDs name a LUKS container and that an unreadable sysfs table is an
-  error, not absence. `cli/tests/golden_nixos_26_05.rs#golden_dm_uuid_luks2_matches_luks_uuid`
+  error, not absence. `cli/tests/golden_nixos_26_11.rs#golden_dm_uuid_luks2_matches_luks_uuid`
   pins that a real captured dm UUID names the same UUID `cryptsetup luksUUID`
   reads from the disk. `cli/src/probe.rs#probe_pool_unprovable_dm_identity_fails_closed`
   pins that a pool device without a provable dm UUID fails the probe.

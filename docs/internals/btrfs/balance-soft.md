@@ -7,8 +7,8 @@ status: Active
 ## What `soft` does
 
 `soft` is a per-type modifier for `convert=` filters. From btrfs-progs
-`Documentation/btrfs-balance.rst` (version `6.19.1`, tag `v6.19.1`, commit
-`fa79dbea32d39ac0ae41a88a079013c7ad2a8a58`):
+`Documentation/btrfs-balance.rst` (version `7.3`, tag `v7.3`, commit
+`afdc3a65e33f4d42f768ad50dca20c32e5ee1496`):
 "When doing convert from one profile to another and soft mode is on, chunks that
 already have the target profile are left untouched."
 
@@ -226,10 +226,10 @@ resume or cancel it before re-running `braid remove-missing`.
 
 ## Sources
 
-- btrfs-progs `Documentation/btrfs-balance.rst`, version `6.19.1`, tag
-  `v6.19.1`, commit `fa79dbea32d39ac0ae41a88a079013c7ad2a8a58` -- `soft`
+- btrfs-progs `Documentation/btrfs-balance.rst`, version `7.3`, tag
+  `v7.3`, commit `afdc3a65e33f4d42f768ad50dca20c32e5ee1496` -- `soft`
   filter semantics.
-- btrfs-progs `Documentation/btrfs-man5.rst`, version `6.19.1`, tag
-  `v6.19.1`, commit `fa79dbea32d39ac0ae41a88a079013c7ad2a8a58` -- degraded
+- btrfs-progs `Documentation/btrfs-man5.rst`, version `7.3`, tag
+  `v7.3`, commit `afdc3a65e33f4d42f768ad50dca20c32e5ee1496` -- degraded
   mounts and mixed block group profiles.
 - braid: [ADR-001 btrfs RAID1](../../design/decisions/001-btrfs-raid1.md) (replacement strategy, add+balance+remove rejected), [design principles](../../design/principles.md) (degraded restore), and the [`replace`](../../commands/replace.md) / [`remove-missing`](../../commands/remove-missing.md) command docs.

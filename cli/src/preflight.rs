@@ -60,7 +60,7 @@ pub fn check_no_pending_operation(paths: &StatePaths) -> Result<(), String> {
 /// The kernel emits these strings from `btrfs_exclusive_operation_show`
 /// (`reference/linux/fs/btrfs/sysfs.c`) -- that switch is the authority for
 /// what this file can contain. btrfs-progs is a fellow parser of the same
-/// file (`btrfs-progs v6.19.1, reference/btrfs-progs/common/utils.c
+/// file (`btrfs-progs v7.3, reference/btrfs-progs/common/utils.c
 /// (get_fs_exclop, exclop_def[])`), not the source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExclusiveOp {
@@ -153,7 +153,7 @@ fn read_exclop_for_sysfs_entry<F: Filesystem + ?Sized>(
 pub enum LockExclop {
     /// No exclusive op is in flight.
     Idle,
-    /// A balance is paused. Unmount keeps it paused on disk (linux 6.18.33,
+    /// A balance is paused. Unmount keeps it paused on disk (linux 6.18.71,
     /// `fs/btrfs/disk-io.c` (`close_ctree`): it pauses the balance "we want to
     /// resume on mount"), and braid mounts with `skip_balance`, so it is still
     /// paused at the next unlock, which warns about it. Both lock modes

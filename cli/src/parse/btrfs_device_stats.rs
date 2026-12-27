@@ -68,10 +68,10 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn device_stats_parses_nixos_26_05_2disk() {
+    fn device_stats_parses_nixos_26_11_2disk() {
         let raw = RawCommandOutput {
             cmd: "btrfs device stats".into(),
             stdout: fixture("btrfs-device-stats-2disk.json"),

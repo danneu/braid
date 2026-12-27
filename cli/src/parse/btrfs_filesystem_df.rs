@@ -98,10 +98,10 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn btrfs_df_parses_nixos_26_05_raid1() {
+    fn btrfs_df_parses_nixos_26_11_raid1() {
         let raw = RawCommandOutput {
             cmd: "btrfs filesystem df".into(),
             stdout: fixture("btrfs-df-raid1.json"),

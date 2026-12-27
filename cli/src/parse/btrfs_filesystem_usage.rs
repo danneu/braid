@@ -102,10 +102,10 @@ mod tests {
     use crate::parse::types::DataRatio;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     #[test]
-    fn usage_parses_nixos_26_05() {
+    fn usage_parses_nixos_26_11() {
         let raw = RawCommandOutput {
             cmd: "btrfs filesystem usage".into(),
             stdout: fixture("btrfs-usage-raw.txt"),

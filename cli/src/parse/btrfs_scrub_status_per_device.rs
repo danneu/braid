@@ -228,7 +228,7 @@ mod tests {
     use super::*;
     use crate::test_fixtures::read_stable_fixture as fixture;
 
-    // --- Contract tests (nixos-26.05 fixtures) ---
+    // --- Contract tests (nixos-26.11 fixtures) ---
 
     /// Intent: parse a real 3-device mid-scrub output.
     /// Why: ensures the parser handles the -d -R format from a live NixOS system.
