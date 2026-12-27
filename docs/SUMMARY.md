@@ -106,3 +106,11 @@
 - [Granularity mismatch](dev/granularity-mismatch.md)
 - [Doc and ADR file references](dev/doc-citations.md)
 - [Rust doc comments](dev/doc-comments.md)
+
+# Research
+
+- [Research index](research/README.md)
+- [1: NixOS 26.11 upgrade](research/1-nixos-26-11/README.md)
+  - [Findings](research/1-nixos-26-11/findings.md)
+  - [Decisions](research/1-nixos-26-11/decisions.md)
+  - [Roadmap](research/1-nixos-26-11/roadmap.md)
