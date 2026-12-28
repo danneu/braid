@@ -422,3 +422,21 @@ F17 supersedes the interpretation of the RAID1 space estimate below.
   boot. The configured Linux builder lacks the `nixos-test` feature. Verify
   those tests and F20's package build on a native x86_64 Linux builder
   with KVM and NixOS test support.
+
+### F22 -- native Linux passed after selecting a hotplug-capable bus
+
+- Status: Ran on native x86_64 NixOS 26.11 with nested KVM. Resolves the
+  verification gaps in F20 and F21.
+- Inputs: An archive of `474936a2`, followed by the same archive with the
+  test-only machine selection in `flake.nix#hotplugTest`. Run Nix with
+  `--no-link --max-jobs 1 --cores 2` against the wrapped package and the
+  four `reproChecks.x86_64-linux` targets in the ledger.
+- Observation: The package built, including the missing-program test in F20.
+  All four original guests booted as Q35 and timed out waiting for the
+  disk's by-id link to disappear. Printing the monitor reply in the idle
+  journal case exposed `Error: Bus 'pcie.0' does not support hotplugging`.
+  The `pc` alias still booted Q35. Selecting `pc-i440fx-11.1` explicitly
+  booted i440FX and allowed removal without changing any guest assertions.
+- Results: Both kernel journal cases (idle and I/O) and both udev cases
+  (idle and I/O) passed. The regular flake targets with the fix reused
+  those same successful Nix outputs. The package output stayed identical.

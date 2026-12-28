@@ -48,10 +48,9 @@ what prevented verification. [Trial results](findings.md) guide the work.
   and the installed system's state version. At each boot verify tool versions,
   unlock, status, checksums and lock against the baseline (F18). All three boots
   passed (F19).
-- [ ] On x86_64 Linux, build `nix build .#packages.x86_64-linux.braid` and
-  run the four hotplug repros in the [task ledger](README.md#task-ledger)
-  with `just test-repro`. The translated build failed the missing-program test
-  (F20). Nix blocked all four hotplug checks before boot (F21).
+- [x] Build the x86_64 Linux package and run the four hotplug repros in the
+  [task ledger](README.md#task-ledger). The native build passed. Both journal
+  and both udev checks passed on i440FX (F22).
 
 ## A3. Verify distribution and documentation
 

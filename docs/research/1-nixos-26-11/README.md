@@ -43,15 +43,15 @@ Summary of the evidence so far:
   (F5).
 - All 193 checks pass on 26.11 with edits to test code only (F13, F15).
 - The trial exposed a scrub repro failure (F14). All repros now pass on
-  aarch64-darwin (F21). Native x86_64 verification remains open (F20, F21).
+  aarch64-darwin (F21). The native build and hotplug repros passed (F22).
 
 ## Current hypotheses
 
 ### H1 -- braid's CLI and NixOS module need no change for 26.11
 
 Confirmed on aarch64 with the default kernel. Every check passes on 26.11 with
-edits to test code only (F13, F15). The x86_64-linux hotplug repros could still
-reject it.
+edits to test code only (F13, F15). The x86_64 hotplug repros also passed after a
+test-only machine change (F22).
 
 ### H2 -- recaptured fixtures differ only in versions and run-specific values
 
@@ -77,7 +77,7 @@ Confirmed: the lifecycle, lock and UPS shutdown VM tests pass (F13).
 - DONE: Run `just test-repro -k` on 26.11. 20 of 21 pass, and the failure is the
   expected scrub limit change (F14).
 - DONE: Capture fixtures on 26.11 and review the diff (F15).
-- TODO: Run the four x86_64-linux hotplug repros on real x86_64 Linux:
+- DONE: Run the four x86_64-linux hotplug repros on real x86_64 Linux:
   `repro-kernel-journal-missing-disk-idle`,
   `repro-kernel-journal-missing-disk-io`, `repro-udev-missing-disk-idle` and
   `repro-udev-missing-disk-io`. They do not run on the aarch64-darwin builder,
@@ -90,13 +90,12 @@ Confirmed: the lifecycle, lock and UPS shutdown VM tests pass (F13).
 - DONE: Check the scrub resume path (F16) and the RAID1 estimate in F6 (F17).
 - DONE: Verify the host-first upgrade with an existing pool (F18, F19).
 - DONE: Run the migration branch's stable suite on aarch64-darwin (F21).
-- TODO: Build the release package on native x86_64 Linux (F20) and run the
-  hotplug checks above (F21).
+- DONE: Build the package and verify the hotplug checks on native x86_64
+  Linux (F22).
 
-## Open questions and caveats
+## Follow-ups outside the migration
 
-- The four hotplug repros are the only tests of a disk vanishing on x86_64.
-  Until they run, that path is untested on 26.11.
+- The hotplug repros use virtual disks. F22 covers QEMU device removal.
 - Before pursuing rate limits, verify what happens to a preset limit when
   resume finds no work and braid starts a fresh scrub (F16).
 - Does the new btrfs device-removal hook in kernel 7.4 fire for a disk under an
@@ -106,4 +105,12 @@ Confirmed: the lifecycle, lock and UPS shutdown VM tests pass (F13).
 
 ## Outcome
 
-Investigation in progress.
+The compatibility work is complete. The stable pin, fixtures, tests and
+installation guides now target 26.11. The host-first upgrade preserved the
+pool and its contents (F19). The stable suite passed on ARM (F21), and the
+native x86_64 package and hotplug tests passed with i440FX (F22).
+
+D1 kept new features separate so failures could be traced to the upgrade.
+Revisit scrub limits with evidence from the resume fallback (F16), UPS JSON
+with real error fixtures (F10), and newer kernel behavior when the default
+kernel changes (F7).

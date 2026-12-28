@@ -1187,21 +1187,25 @@
             }
           );
         }
-        # These 4 tests use QEMU device_del for hot-unplug simulation.
-        # aarch64 QEMU's pcie.0 bus doesn't support hotplugging, so they
-        # only work on x86_64 (i440fx/q35 chipset).
-        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          repro-kernel-journal-missing-disk-idle = pkgs.testers.nixosTest (
-            import ./tests/repro/kernel-journal-missing-disk-idle.nix
-          );
-          repro-kernel-journal-missing-disk-io = pkgs.testers.nixosTest (
-            import ./tests/repro/kernel-journal-missing-disk-io.nix
-          );
-          repro-udev-missing-disk-idle = pkgs.testers.nixosTest (
-            import ./tests/repro/udev-missing-disk-idle.nix
-          );
-          repro-udev-missing-disk-io = pkgs.testers.nixosTest (import ./tests/repro/udev-missing-disk-io.nix);
-        };
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
+          let
+            # Q35 puts the disks on pcie.0, which rejects device_del. Use
+            # i440FX so the guest actually receives the disk removal event.
+            hotplugTest =
+              path:
+              (pkgs.testers.nixosTest (import path)).extendNixOS {
+                module = { lib, ... }: {
+                  virtualisation.qemu.options = lib.mkAfter [ "-machine pc-i440fx-11.1" ];
+                };
+              };
+          in
+          {
+            repro-kernel-journal-missing-disk-idle = hotplugTest ./tests/repro/kernel-journal-missing-disk-idle.nix;
+            repro-kernel-journal-missing-disk-io = hotplugTest ./tests/repro/kernel-journal-missing-disk-io.nix;
+            repro-udev-missing-disk-idle = hotplugTest ./tests/repro/udev-missing-disk-idle.nix;
+            repro-udev-missing-disk-io = hotplugTest ./tests/repro/udev-missing-disk-io.nix;
+          }
+        );
     in
     {
       nixosModules.default =

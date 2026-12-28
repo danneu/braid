@@ -2,7 +2,7 @@
 
 ### D1 -- scope of the 26.11 bump
 
-- Status: Selected on 2026-12-27. Native x86_64 verification pending.
+- Status: Selected on 2026-12-27. Verified on both architectures.
 - Evidence used: F2, F4, F5, F12, F13, F14, F15.
 - Candidate solutions:
   - A. Bump only. Change the pin, test configs, fixtures, docs and the scrub
@@ -16,7 +16,7 @@
 - Direction review: The user considered B and then chose A first.
 - Selected direction: A. Revisit new features separately after the upgrade.
 - Behavioral verification: The existing pool upgrade and Darwin suite passed
-  (F19, F21). The x86_64 build and hotplug checks remain open (F20, F21).
+  (F19, F21). The native x86_64 build and hotplug checks passed (F22).
 
 ### D2 -- track this migration directly in the roadmap
 

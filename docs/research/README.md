@@ -31,12 +31,12 @@ the new doc and the successor from the old doc. Do not reopen the old doc.
 
 | # | Doc | Owns | Next |
 | --- | --- | --- | --- |
-| 1 | [1-nixos-26-11](1-nixos-26-11/README.md) | Moving braid from NixOS 26.05 to 26.11, and what its upstream changes mean for braid | Verify [A2](1-nixos-26-11/roadmap.md#a2-verify-existing-pools-and-linux-builds) on native x86_64 Linux |
 
 ## Closed
 
 | # | Doc | Owns | Result |
 | --- | --- | --- | --- |
+| 1 | [1-nixos-26-11](1-nixos-26-11/README.md) | Moving braid from NixOS 26.05 to 26.11, and what its upstream changes mean for braid | Tooling upgraded to NixOS 26.11 and verified on ARM and x86_64 |
 
 Closed results start with `Shipped`, `No change`, `Rejected`, `Declined`,
 `Superseded`, or `Tooling`.
