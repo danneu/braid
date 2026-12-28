@@ -612,6 +612,10 @@ mod tests {
                     msg.contains("mount failed (exit 32): wrong fs type"),
                     "primary error should remain the mount failure, got: {msg}"
                 );
+                assert!(
+                    msg.contains("sudo journalctl -k -b --since '5 minutes ago' --grep BTRFS"),
+                    "missing kernel log hint: {msg}"
+                );
             }
             other => panic!("expected mount failure, got: {other:?}"),
         }

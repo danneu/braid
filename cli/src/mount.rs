@@ -22,6 +22,16 @@ use std::path::Path;
 const DEGRADED_MOUNT_WARNING: &str =
     "pool: mounted degraded with missing device(s) -- redundancy is reduced; next: braid replace";
 
+/// Keep mount's own diagnostic first. The kernel may explain a Btrfs
+/// refusal, but recent entries can also belong to other filesystems.
+pub(crate) fn mount_failure(output: &crate::cmd::RawCommandOutput) -> String {
+    format!(
+        "mount failed (exit {}): {}\nhint: Check recent Btrfs kernel messages for this mount attempt:\n  sudo journalctl -k -b --since '5 minutes ago' --grep BTRFS",
+        output.exit_status,
+        output.stderr.trim()
+    )
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum MountError {
     #[error("{0}")]
@@ -815,11 +825,7 @@ fn scan_and_mount<R: CommandRunner, F: Filesystem + ?Sized>(
     };
 
     if mount_result.exit_status != 0 {
-        return Err(MountError::MountFailed(format!(
-            "mount failed (exit {}): {}",
-            mount_result.exit_status,
-            mount_result.stderr.trim()
-        )));
+        return Err(MountError::MountFailed(mount_failure(&mount_result)));
     }
 
     eprint!(

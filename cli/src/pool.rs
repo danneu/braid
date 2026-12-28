@@ -892,11 +892,7 @@ pub fn pool_bootstrap_mount<R: CommandRunner + Sync, F: Filesystem + ?Sized>(
         mount_point: mount_point.clone(),
     })?;
     if mount.exit_status != 0 {
-        return Err(PoolError::Failed(format!(
-            "mount failed (exit {}): {}",
-            mount.exit_status,
-            mount.stderr.trim()
-        )));
+        return Err(PoolError::Failed(crate::mount::mount_failure(&mount)));
     }
     Ok(())
 }
@@ -927,11 +923,7 @@ pub fn pool_bootstrap_mount_raid1<R: CommandRunner + Sync, F: Filesystem + ?Size
         mount_point: mount_point.clone(),
     })?;
     if mount.exit_status != 0 {
-        return Err(PoolError::Failed(format!(
-            "mount failed (exit {}): {}",
-            mount.exit_status,
-            mount.stderr.trim()
-        )));
+        return Err(PoolError::Failed(crate::mount::mount_failure(&mount)));
     }
     Ok(())
 }
@@ -1061,6 +1053,56 @@ $ btrfs balance start --enqueue '-dconvert=raid1,soft' '-mconvert=raid1,soft' /m
         );
     }
 
+    // Intent: bootstrap reports the mount error with a kernel log command.
+    // Why it exists: mount can omit the Btrfs reason after mkfs succeeds.
+    // Scenario: the first mount fails on a new single-disk or RAID1 pool.
+    #[test]
+    fn pool_bootstrap_mount_failure_points_to_kernel_log() {
+        let devices = vec![
+            String::from("/dev/mapper/braid-a"),
+            String::from("/dev/mapper/braid-b"),
+        ];
+        for raid1 in [false, true] {
+            let mkfs = if raid1 {
+                CmdRequest::MkfsBtrfsRaid1 {
+                    devices: devices.clone(),
+                }
+            } else {
+                CmdRequest::MkfsBtrfs {
+                    device: devices[0].clone(),
+                }
+            };
+            let runner = MockRunner::default()
+                .with_output(mkfs, ok_raw())
+                .with_output(
+                    CmdRequest::Mount {
+                        device: devices[0].clone(),
+                        mount_point: mp(),
+                    },
+                    RawCommandOutput {
+                        exit_status: 32,
+                        stderr: "wrong fs type".into(),
+                        ..ok_raw()
+                    },
+                );
+            let fs = RestoreFs::default();
+            let result = if raid1 {
+                pool_bootstrap_mount_raid1(&runner, &fs, &devices, &mp())
+            } else {
+                pool_bootstrap_mount(&runner, &fs, &devices[0], &mp())
+            };
+            let msg = result.unwrap_err().to_string();
+            assert!(
+                msg.starts_with("mount failed (exit 32): wrong fs type"),
+                "{msg}"
+            );
+            assert!(
+                msg.contains("sudo journalctl -k -b --since '5 minutes ago' --grep BTRFS"),
+                "{msg}"
+            );
+        }
+    }
+
     #[test]
     // Intent: a mount-point mkdir failure aborts single-device bootstrap with a
     // named PoolError::Failed("could not create mount point ...") and no mount.
@@ -1085,6 +1127,7 @@ $ btrfs balance start --enqueue '-dconvert=raid1,soft' '-mconvert=raid1,soft' /m
 
         let err = pool_bootstrap_mount(&runner, &fs, device, &mount_point)
             .expect_err("mkdir failure must abort bootstrap");
+        assert!(!err.to_string().contains("journalctl"));
         match err {
             PoolError::Failed(msg) => assert!(
                 msg.contains("could not create mount point"),
@@ -1126,6 +1169,7 @@ $ btrfs balance start --enqueue '-dconvert=raid1,soft' '-mconvert=raid1,soft' /m
 
         let err = pool_bootstrap_mount_raid1(&runner, &fs, &devices, &mount_point)
             .expect_err("mkdir failure must abort RAID1 bootstrap");
+        assert!(!err.to_string().contains("journalctl"));
         match err {
             PoolError::Failed(msg) => assert!(
                 msg.contains("could not create mount point"),

@@ -36,6 +36,26 @@ with subtest("Open LUKS on surviving disks and scan for btrfs members"):
     # Let the kernel discover the (incomplete) btrfs pool
     machine.succeed("btrfs device scan")
 
+# Intent: Check the suggested journal query against a real mount refusal.
+# Why it exists: mount's stderr can omit the missing Btrfs device.
+# Scenario: A stale membership file lists only the surviving disks, so
+# the kernel detects the missing member before braid can warn about it.
+with subtest("Kernel refusal points to the missing member in the journal"):
+    stale = json.loads(pool)
+    del stale["disks"][UUIDS["disk3"]]
+    machine.succeed(f"echo '{json.dumps(stale)}' > /var/lib/braid/pool.json")
+    code, output = machine.execute(
+        "echo -n 'testpassphrase' | braid unlock --passphrase-stdin 2>&1"
+    )
+    assert code != 0 and "mount failed (exit" in output, output
+    query = "sudo journalctl -k -b --since '5 minutes ago' --grep BTRFS"
+    assert query in output, output
+    machine.succeed("journalctl --sync")
+    messages = machine.succeed(query)
+    assert "is missing" in messages, messages
+    machine.fail("mountpoint -q /mnt/storage")
+    machine.succeed(f"echo '{pool}' > /var/lib/braid/pool.json")
+
 with subtest("Direct mount without -o degraded refuses to mount with missing device"):
     # This is the critical assertion: without 'degraded', btrfs refuses to
     # mount a RAID1 pool that has a missing member device. This proves that
@@ -50,6 +70,7 @@ with subtest("braid unlock refuses degraded mount without --allow-degraded"):
     assert ret[0] != 0, "Expected refusal"
     assert "refusing to mount degraded" in ret[1], \
         f"Expected 'refusing to mount degraded' in output, got: {ret[1]}"
+    assert "journalctl" not in ret[1], ret[1]
     machine.fail("mountpoint -q /mnt/storage")
 
 with subtest("braid unlock --allow-degraded mounts degraded"):

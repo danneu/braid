@@ -4,6 +4,22 @@
 
 Symptom-oriented index for common problems. Find your symptom below and follow the resolution.
 
+## Pool mount fails
+
+If braid reports `mount failed`, keep the original error. The kernel may
+explain why Btrfs refused the mount even when `mount` lists several possible
+causes. Run this soon after the failure.
+
+```sh
+sudo journalctl -k -b --since '5 minutes ago' --grep BTRFS
+```
+
+Match the time and device to your mount attempt. The output can include
+other pools. Widen the time window if the failure happened earlier in
+this boot. If a device appears as registered but missing from the chunk
+tree, check whether a previously replaced disk is still connected.
+That message alone does not identify which disk to remove.
+
 ## Balance fails with "No space left on device"
 
 btrfs balance needs temporary free space to relocate chunks. Braid balances
