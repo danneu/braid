@@ -66,5 +66,10 @@ what prevented verification. [Trial results](findings.md) guide the work.
 
 ## Outside this release
 
-Track scrub rate limits (F5, F16), UPS JSON (F10), a mount refusal hint (F6)
-and opt-in kernel experiments (F7) separately. None blocks D1.
+- [ ] Revisit scrub rate limits (F5, F16) once the pinned btrfs-progs includes
+  a fix for [#1260](https://github.com/kdave/btrfs-progs/issues/1260).
+  Update `tests/repro/btrfs-scrub-limit-bounds-rate.py` to verify that
+  `scrub resume` leaves each device's limit intact when it exits 2.
+
+Track UPS JSON (F10), a mount refusal hint (F6) and opt-in kernel experiments
+(F7) separately. None blocks D1.
