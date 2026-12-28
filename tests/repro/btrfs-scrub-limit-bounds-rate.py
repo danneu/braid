@@ -1,5 +1,5 @@
 # Intent: Check that an explicit scrub limit bounds both RAID1 devices
-# and that btrfs-progs restores the previous limits after completion.
+# and distinguish real restoration from a resume that exits early.
 #
 # Why it exists: The scrub conflict tests need a predictable window in which
 # the kernel still has a scrub in flight. Older btrfs-progs restored limits
@@ -7,7 +7,8 @@
 #
 # Scenario: A pin upgrade changes how btrfs-progs applies the temporary rate.
 # Use a different preset so early restoration is visible during a bounded
-# run, without having to catch an unlimited scrub before it finishes.
+# run. The scheduler also tries resume before starting a fresh scrub.
+# A no-work resume can replace both presets before the start saves them.
 
 import time
 
@@ -79,5 +80,38 @@ with subtest("explicit limit overrides the preset on both devices"):
 with subtest("completion restores both devices' previous limits"):
     after = knobs()
     assert after == preset, f"expected {preset}, got {after}"
+
+with subtest("cancel and real resume each restore distinct per-device limits"):
+    machine.succeed(f"btrfs scrub limit -d 2 -l 60m {MOUNT}")
+    distinct = [str(m * 1024 * 1024) for m in (40, 60)]
+    assert knobs() == distinct
+    machine.succeed(f"btrfs scrub start --limit 1m {MOUNT} >/dev/null 2>&1")
+    machine.wait_until_succeeds(f"btrfs scrub status {MOUNT} | grep -w running")
+    machine.succeed(f"btrfs scrub cancel {MOUNT}")
+    # Cancel returns before the background process finishes its cleanup.
+    machine.wait_until_succeeds(
+        f"test $(cat {KNOB1}) = {distinct[0]} && test $(cat {KNOB2}) = {distinct[1]}"
+    )
+    machine.succeed(f"btrfs scrub resume --limit {RATE_ARG} {MOUNT} >/dev/null 2>&1")
+    machine.wait_until_succeeds(f"btrfs scrub status {MOUNT} | grep -w running")
+    active = knobs()
+    assert active == [str(RATE_BYTES)] * 2, active
+    wait_scrub_finished(time.monotonic())
+    after = knobs()
+    assert after == distinct, after
+
+with subtest("resume with no unfinished work changes both limits before fallback"):
+    for option, expected in [("", "0"), (f"--limit {RATE_ARG}", str(RATE_BYTES))]:
+        machine.succeed(f"btrfs scrub limit -d 1 -l 40m {MOUNT}")
+        machine.succeed(f"btrfs scrub limit -d 2 -l 60m {MOUNT}")
+        before = knobs()
+        assert before == distinct, before
+        code, output = machine.execute(f"btrfs scrub resume -B {option} {MOUNT} 2>&1")
+        assert code == 2 and "nothing to resume" in output, (code, output)
+        leaked = knobs()
+        assert leaked == [expected] * 2, (before, leaked)
+        machine.succeed(f"btrfs scrub start -B {option} {MOUNT}")
+        after = knobs()
+        assert after == leaked, (leaked, after)
 
 machine.shutdown()
