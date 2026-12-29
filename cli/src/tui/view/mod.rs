@@ -234,7 +234,7 @@ fn daemon_status_display(status: DaemonStatus) -> (&'static str, Color) {
 /// Precondition: `model.fan_control.is_some()` — the view_data layout
 /// branch only reaches here when fan control is configured.
 fn fan_section(model: &Model) -> Table<'_> {
-    let header = Row::new(["  ", "PWM", "RPM", "Driving", "Curve"])
+    let header = Row::new(["  ", "PWM", "RPM", "Hottest", "Curve"])
         .style(Style::default().fg(Color::DarkGray));
 
     let (fan, driving, daemon) = match &model.fan {
@@ -265,9 +265,9 @@ fn fan_section(model: &Model) -> Table<'_> {
         Cell::from(format_curve(fc)),
     ]);
 
-    // Driving cell renders as "{celsius}° {label}". Budget the column at
+    // Hottest cell renders as "{celsius}° {label}". Budget the column at
     // (longest disk label) + 6 -- five for "999° " (3-digit temp + degree
-    // + space) plus one of slack -- with a floor of 7 so the "Driving"
+    // + space) plus one of slack -- with a floor of 7 so the "Hottest"
     // header doesn't clip on a system with very short or no disk names.
     let max_disk_name_len = model.disks.names.iter().map(|n| n.len()).max().unwrap_or(0);
     let driving_col_width = u16::try_from(max_disk_name_len + 6)
@@ -2583,7 +2583,7 @@ pub(crate) mod tests {
 
     // Intent: happy path -- pool mounted, fan_control set, snapshot
     //         populated, daemon active. Header shows "daemon: active",
-    //         PWM/RPM/Driving/Curve cells render.
+    //         PWM/RPM/Hottest/Curve cells render.
     // Why: this is the common-case render. Locking it in with a
     //      snapshot protects the layout against accidental breakage
     //      during unrelated refactors.
@@ -2599,7 +2599,7 @@ pub(crate) mod tests {
 
     /*
      * Intent: a 16-character drive label renders with both temperature
-     *         and label visible in the Driving cell, not clipped.
+     *         and label visible in the Hottest cell, not clipped.
      * Why it exists: prior to this fix the cell formatted as
      *         "{label} {celsius}°" inside a 16-col column, so a label
      *         like "toshiba-pro-02af" (exactly 16 chars) filled the
@@ -2657,7 +2657,7 @@ pub(crate) mod tests {
     }
 
     // Intent: fan hardware read failed but driving + daemon are fine.
-    //         PWM and RPM render as "-/-" and "-"; Driving still shows
+    //         PWM and RPM render as "-/-" and "-"; Hottest still shows
     //         the hottest drive.
     // Why: correlated failure (missing hwmon, fan disconnected) should
     //      degrade just the fan cells, not the whole section.
@@ -2672,7 +2672,7 @@ pub(crate) mod tests {
         snap!(buffer_to_string(&terminal));
     }
 
-    // Intent: fan hardware fine but no drivetemp sensors -- Driving
+    // Intent: fan hardware fine but no drivetemp sensors -- Hottest
     //         renders as "-"; PWM/RPM still render.
     // Why: drivetemp may be unavailable (kernel module not loaded, no
     //      SATA disks) even when the fan itself is readable. Row should

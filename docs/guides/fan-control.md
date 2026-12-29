@@ -224,7 +224,7 @@ watch -n2 sensors
 journalctl -u hddfancontrol-braid -f
 ```
 
-Expected: drive temps climb 3-8 C over 10+ minutes (HDDs heat slowly), and the PWM tracks in step per your `minTemp`/`maxTemp` curve. The daemon log prints temperature readings and speed changes as it polls.
+Expected: drive temps climb 3-8 C over 10+ minutes (HDDs heat slowly), and the PWM tracks in step per your `minTemp`/`maxTemp` curve. The daemon logs speed changes. Individual drive temperatures require debug logging.
 
 Cancel anytime with:
 
@@ -263,13 +263,34 @@ sudo smartctl -a /dev/sda
 
 The `pwmN_enable` values: 0=off, 1=manual (hddfancontrol sets this), 2=BIOS auto. hddfancontrol is configured with `--restore-fan-settings`, so a clean service stop restores the original enable mode.
 
+## Check for missed temperature readings
+
+Run `sudo braid doctor` to check whether the controller service is active.
+If temperatures and fan speed seem out of step, look for recent probe errors
+even if the service is running.
+
+```sh
+sudo journalctl -b -u hddfancontrol-braid.service --since '1 hour ago' --grep 'probe error|Failed to get drive'
+```
+
+In hddfancontrol 2.1.2, a failed drive probe produces a warning and the
+controller uses the hottest remaining reading. If no drive reports a
+temperature, the controller keeps its previous sample. Before the first
+sample it uses the configured minimum speed, which can be zero.
+
+A successful probe resets that drive's failure count. Repeated consecutive
+failures cause the daemon to exit and systemd to restart it. A past warning
+alone cannot tell you whether the next reading succeeded. Check the current
+readings and fan speed together.
+
 ## TUI fans panel
 
 `braid tui`'s Data tab gains a Fans row when fan control is enabled. The
 section title shows `daemon:` status for `hddfancontrol-braid.service`; the
-row shows current PWM/RPM, the Driving column names the hottest drive setting
-the curve, and the Curve column shows the configured temperature-to-speed
-range. The panel polls every 5 seconds. Press `r` to refresh both pool and fan
+row shows current PWM/RPM and the configured temperature-to-speed curve.
+**Hottest** shows the highest SATA drive temperature braid can read through
+`drivetemp`. A dash means braid could not read any temperatures. The daemon
+can sample at a different time or use a different sensor. The panel polls every 5 seconds. Press `r` to refresh both pool and fan
 probes immediately.
 
 ## When braid.fanControl isn't enough

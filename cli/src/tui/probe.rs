@@ -521,10 +521,6 @@ pub fn probe_pool_for_tui<R: CommandRunner, F: Filesystem + ?Sized>(
     ))
 }
 
-/// Unit that backs `braid.fanControl` on the host. Single source of truth
-/// for `probe_daemon_status`; tests can shadow this.
-const FAN_DAEMON_UNIT: &str = "hddfancontrol-braid.service";
-
 /// Snapshot of the chassis-fan subsystem for the Data tab.
 ///
 /// Three independent sub-reads (fan hardware, hottest ATA drivetemp,
@@ -556,7 +552,7 @@ pub fn probe_fan_for_tui<R: CommandRunner>(
     let sd_to_friendly = map_disk_by_id_to_sd(dev_root, disk_by_id);
     let driving = pick_driving(&temps, &sd_to_friendly);
 
-    let daemon = probe_daemon_status(runner, FAN_DAEMON_UNIT);
+    let daemon = probe_daemon_status(runner, FanControl::UNIT);
 
     FanSnapshot {
         fan,
@@ -3376,7 +3372,7 @@ mod tests {
     // selector. Over-including partitions would double-count drives;
     // over-including USB-attached devices would misrepresent which drive
     // is driving the fan. Daemon health is still the source of truth --
-    // this just powers the "Driving" column.
+    // this just powers the "Hottest" column.
     // Scenario: fixture with a mix of ata-*, ata-*-part1, usb-*, nvme-*,
     // broken symlinks, and external-target symlinks.
     #[test]
@@ -3420,7 +3416,7 @@ mod tests {
     // Intent: enumerate_ata_drives skips targets that exist but whose
     // file_name is not sdX-shaped (e.g. ata-* symlink pointing at a
     // weird mdadm device).
-    // Why: the Driving column assumes the label is usable with
+    // Why: the Hottest column assumes the label is usable with
     // read_drivetemp's sysfs walk, which only makes sense for sdX.
     // Scenario: rare but possible -- some storage controller exposes a
     // /dev/{something-else} under disk/by-id.

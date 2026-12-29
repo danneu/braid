@@ -34,6 +34,11 @@ pub struct FanControl {
     pub min_fan_speed_percent: u8,
 }
 
+impl FanControl {
+    /// Doctor and the TUI must inspect the same controller.
+    pub(crate) const UNIT: &'static str = "hddfancontrol-braid.service";
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ups {

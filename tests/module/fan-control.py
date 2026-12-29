@@ -10,7 +10,7 @@
 #
 # Scenario: NixOS VM with braid.fanControl enabled and a fake platform device
 # and PWM number. No real hwmon devices -- inspects generated unit files and
-# udev rules, not runtime behavior.
+# udev rules, then checks doctor with the controller stopped.
 
 import json
 
@@ -128,5 +128,18 @@ with subtest("braid CLI config.json includes fan_control with correct shape"):
     assert fc["min_fan_speed_percent"] == 10
     # interval is daemon-only -- must not appear in CLI config
     assert "interval" not in fc, f"unexpected daemon-only key: {fc}"
+
+# Intent: Exercise the real doctor query against the generated fan service.
+# Why it exists: the chassis needs cooling even when the data pool is offline.
+# Scenario: an operator stops the controller and forgets to restart it.
+with subtest("doctor reports a stopped controller while the pool is offline"):
+    machine.succeed("systemctl stop hddfancontrol-braid.service")
+    code, output = machine.execute("braid doctor --json")
+    assert code != 0, output
+    report = json.loads(output)
+    checks = {c["name"]: c for c in report["checks"]}
+    fan = checks["fan_control_active"]
+    assert fan["status"] == "fail", fan
+    assert "hddfancontrol-braid.service is inactive" in fan["message"], fan
 
 machine.shutdown()

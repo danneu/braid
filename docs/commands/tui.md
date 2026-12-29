@@ -107,7 +107,7 @@ to diagnose the states it covers -- `uuid mismatch`, `LUKS header unreadable`,
 header annotation for `hddfancontrol-braid.service`: `active` is green,
 `activating` and `inactive` are yellow, `failed` is red, and `unknown` is
 gray. The annotation is not a column; the columns are PWM (raw/255 plus
-percent), RPM, Driving (the hottest drive and its temperature), and Curve.
+percent), RPM, Hottest (the highest SATA drive temperature braid can read via `drivetemp` and the drive name), and Curve.
 See the [fan control guide](../guides/fan-control.md#tui-fans-panel).
 
 **UPS** (when UPS support is enabled) -- Data-tab row with the same

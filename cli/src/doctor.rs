@@ -1543,6 +1543,44 @@ fn check_braid_online_active_when_mounted<R: CommandRunner>(
     }
 }
 
+/// Fan control runs even for a locked pool. A running service can still
+/// miss a temperature reading, so report only the service state here.
+fn check_fan_control_active<R: CommandRunner>(ctx: &DoctorContext<'_, R>) -> CheckResult {
+    let name = "fan_control_active";
+    let Some(config) = ctx.config.as_ref() else {
+        return CheckResult::skip(name, "skipped (config not available)");
+    };
+    if config.fan_control().is_none() {
+        return CheckResult::skip(name, "skipped (braid.fanControl not enabled)");
+    }
+    let unit = crate::config::FanControl::UNIT;
+    let problem = match ctx.online_ops.unit_active_state(unit) {
+        Ok(UnitActiveState::Active) => return CheckResult::ok(name, format!("{unit} is active")),
+        Ok(
+            state @ (UnitActiveState::Activating
+            | UnitActiveState::Reloading
+            | UnitActiveState::Refreshing),
+        ) => {
+            return CheckResult::warn(
+                name,
+                format!(
+                    "{unit} is {} -- re-run braid doctor shortly",
+                    state.systemd_word()
+                ),
+            );
+        }
+        Ok(UnitActiveState::Unknown(reason)) => {
+            format!("unexpected ActiveState for {unit} ({reason})")
+        }
+        Ok(state) => format!("{unit} is {}", state.systemd_word()),
+        Err(e) => format!("could not check {unit}: {e}"),
+    };
+    CheckResult::fail(
+        name,
+        format!("{problem} -- check `sudo journalctl -u {unit} -b`"),
+    )
+}
+
 /// UPS doctor check: the early-shutdown guard is running whenever a
 /// shutdown trigger is configured.
 ///
@@ -1899,6 +1937,7 @@ pub fn run_doctor<R: CommandRunner>(
     checks.push(check_braid_online_active_when_mounted(&mut ctx));
     checks.push(check_ups_guard_active(&mut ctx));
     checks.push(check_ups_charge_floor(&mut ctx));
+    checks.push(check_fan_control_active(&ctx));
     checks.push(check_mountpoint_immutable(&mut ctx));
     checks.push(check_wake_on_lan(&mut ctx));
 
@@ -1946,6 +1985,7 @@ pub fn format_doctor_human_with(report: &DoctorReport, color_enabled: bool) -> S
             "braid_online_active" => "braid-online",
             "ups_guard_active" => "ups guard",
             "ups_charge_floor" => "ups floor",
+            "fan_control_active" => "fan control",
             "mountpoint_immutable" => "mountpoint seal",
             "wake_on_lan" => "wake-on-lan",
             other => other,
@@ -2235,6 +2275,7 @@ mod tests {
             "data_profile_mismatch",
             "declared_disks",
             "enospc_risk",
+            "fan_control_active",
             "foreign_luks_uuid",
             "metadata_enospc_pressure",
             "metadata_profile_mismatch",
@@ -7487,6 +7528,58 @@ mod tests {
         "ups":{"name":"ups","shutdown":{"after_secs":null,"below_charge_pct":null}}}"#;
     const UPS_TIMER_ONLY: &str = r#"{"mount_point":"/mnt/storage","systemd_lifecycle":true,
         "ups":{"name":"ups","shutdown":{"after_secs":300,"below_charge_pct":null}}}"#;
+
+    // Intent: doctor checks the configured chassis fan service even with the pool offline.
+    // Why it exists: a readable temperature does not prove the controller is running.
+    // Scenario: a controller stops, restarts, or cannot be queried on a locked NAS.
+    #[test]
+    fn doctor_fan_control_active() {
+        let (_dir, paths) = isolated_paths();
+        let enabled = r#"{"mount_point":"/mnt/storage","fan_control":{
+            "pwm":{"platform_device":"test","number":2,"min_start":65,"max_stop":60},
+            "min_temp":30,"max_temp":40,"min_fan_speed_percent":0}}"#;
+        for (state, want) in [
+            ("active", CheckStatus::Ok),
+            ("activating", CheckStatus::Warn),
+            ("reloading", CheckStatus::Warn),
+            ("inactive", CheckStatus::Fail),
+            ("failed", CheckStatus::Fail),
+            ("deactivating", CheckStatus::Fail),
+            ("unexpected", CheckStatus::Fail),
+            ("query error", CheckStatus::Fail),
+            ("disabled", CheckStatus::Skip),
+        ] {
+            let disabled = state == "disabled";
+            let f = write_temp(if disabled {
+                valid_config_json()
+            } else {
+                enabled
+            });
+            let (req, out) = mountpoint_fail();
+            let unit = CmdRequest::SystemctlShowActiveState {
+                unit: "hddfancontrol-braid.service".into(),
+            };
+            let mut reply = systemctl_show_active_state_output(state);
+            if state == "query error" {
+                reply.exit_status = 1;
+            }
+            let runner = MockRunner::default()
+                .with_output(req, out)
+                .with_output(unit.clone(), reply);
+            let report = run_doctor(f.path(), &runner, &RealFilesystem, &paths, human_options());
+            let check = find_check(&report, "fan_control_active");
+            assert_eq!(check.status, want, "{state}: {check:?}");
+            assert_eq!(runner.requests().contains(&unit), !disabled);
+            assert!(format_doctor_human(&report).contains("fan control"));
+            if want == CheckStatus::Fail {
+                assert!(
+                    check
+                        .message
+                        .contains("journalctl -u hddfancontrol-braid.service")
+                );
+            }
+        }
+    }
 
     fn guard_state_runner(state: &str) -> MockRunner {
         MockRunner::default().with_output(
