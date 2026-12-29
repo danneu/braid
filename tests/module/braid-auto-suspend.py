@@ -12,6 +12,7 @@
 #   Read the generated autosuspend config file and verify all expected
 #   sections and values are present.
 
+import configparser
 import json
 import re
 import time
@@ -95,9 +96,15 @@ with subtest("BraidWol command uses fully qualified store paths"):
     )
     assert "bin/bash" in braid_wol_command_line, "Missing bash in command: " + braid_wol_command_line
 
-with subtest("SSH check exists (always on)"):
-    assert "[check.SSH]" in config, "Missing [check.SSH] in config"
-    assert "ports=22" in config, "Missing 'ports=22' in config"
+# Intent: the SSH activity check covers all configured listener ports.
+# Why it exists: a hardcoded port can let the NAS sleep during a transfer.
+# Scenario: one address inherits both SSH ports and another overrides them.
+with subtest("SSH check follows inherited and explicit listener ports"):
+    settings = configparser.ConfigParser(interpolation=None)
+    settings.read_string(config)
+    ssh = settings["check.SSH"]
+    assert ssh["class"] == "ActiveConnection", dict(ssh)
+    assert sorted(ssh["ports"].split(",")) == ["2200", "2222", "2223"], dict(ssh)
 
 with subtest("Smb check exists (auto-detected from samba)"):
     assert "[check.Smb]" in config, "Missing [check.Smb] in config"

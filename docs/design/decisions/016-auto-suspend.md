@@ -102,7 +102,15 @@ coverage braid does not own.
 
 ### SSH always on, SMB/NFS auto-detected
 
-SSH check is unconditional — braid requires SSH for unlock, and an active SSH session means someone is working. SMB and NFS checks are auto-detected from `config.services.samba.enable` and `config.services.nfs.server.enable` to avoid false positives on systems that don't run those services.
+The SSH check stays enabled even when the host manages SSH outside the
+NixOS OpenSSH module. A remote unlock or file transfer can have no active
+terminal. Use the listener ports from `services.openssh.ports` and
+`services.openssh.listenAddresses` so a custom port gets the same protection.
+An explicit port replaces the global ports for that address. The autosuspend
+check matches ports across all local addresses, so it can also keep the
+host awake for unrelated traffic on a shared port.
+
+SMB and NFS checks are auto-detected from `config.services.samba.enable` and `config.services.nfs.server.enable` to avoid false positives on systems that don't run those services.
 
 ### braid schedules no wakeups
 

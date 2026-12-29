@@ -42,6 +42,21 @@
         '';
       };
 
+      services.openssh = {
+        enable = true;
+        ports = [
+          2222
+          2223
+        ];
+        listenAddresses = [
+          { addr = "127.0.0.1"; }
+          {
+            addr = "127.0.0.2";
+            port = 2200;
+          }
+        ];
+      };
+
       services.samba = {
         enable = true;
         settings.storage = {

@@ -21,6 +21,17 @@ let
   cfg = config.braid;
   braidWrapped = import ./wrapper.nix { inherit cfg pkgs lib; };
   grammar = import ./grammar.nix { inherit lib; };
+  ssh = config.services.openssh;
+  # A ListenAddress without a port inherits every Port directive. With
+  # no Port directives, sshd falls back to its standard port.
+  sshPorts = if ssh.ports == [ ] then [ 22 ] else ssh.ports;
+  listenerPorts =
+    if ssh.listenAddresses == [ ] then
+      sshPorts
+    else
+      lib.concatMap (
+        listener: if listener.port == null then sshPorts else [ listener.port ]
+      ) ssh.listenAddresses;
 in
 {
   options.braid.autoSuspend = {
@@ -108,7 +119,7 @@ in
           # and an active session means someone is working on the machine.
           SSH = {
             class = "ActiveConnection";
-            ports = "22";
+            ports = lib.concatMapStringsSep "," toString (lib.unique listenerPorts);
           };
           # Local interactive sessions (TTY, X11, Wayland) block suspend —
           # someone at a keyboard/monitor should not have the machine sleep

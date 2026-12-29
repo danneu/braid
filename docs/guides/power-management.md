@@ -20,10 +20,16 @@ The NAS stays awake while any of these are true:
 | --- | --- |
 | **braid idle** | scrub plus any btrfs kernel exclusive operation (balance, device add/remove/replace, resize, swap activate) -- the latter via `/sys/fs/btrfs/<fsid>/exclusive_operation` |
 | **braid wol-ready** | configured wired NIC currently reports `Wake-on: g`; if WoL is disabled or unverifiable, auto-suspend is blocked |
-| **SSH** | Active SSH connections (port 22) |
+| **SSH** | Established TCP connections on the configured OpenSSH listener ports |
 | **Local sessions** | TTY, X11, or Wayland sessions (via logind) |
 | **Samba** | Active SMB clients (auto-detected, only if Samba is enabled) |
 | **NFS** | Active NFS connections on port 2049 (auto-detected, only if NFS server is enabled) |
+
+For custom SSH ports, use `services.openssh.ports` or set a port on an
+entry in `services.openssh.listenAddresses`. Addresses without a port
+inherit the global ports. Braid cannot see ports defined only in raw
+sshd configuration. The check matches local port numbers across all
+addresses, so another service on the same port can also keep the NAS awake.
 
 If all checks pass (everything idle) for the configured idle time (default 15 minutes), the NAS suspends.
 
